@@ -378,6 +378,11 @@ export const language = <languages.IMonarchLanguage>{
 			// block comments
 			[/\/\*/, 'comment.php', '@phpComment'],
 
+			// heredoc / nowdoc
+			[/<<<\s*'([a-zA-Z_]\w*)'/, { token: 'string.heredoc.delimiter', next: '@phpNowdoc.$1' }],
+			[/<<<\s*"([a-zA-Z_]\w*)"/, { token: 'string.heredoc.delimiter', next: '@phpHeredoc.$1' }],
+			[/<<<\s*([a-zA-Z_]\w*)/, { token: 'string.heredoc.delimiter', next: '@phpHeredoc.$1' }],
+
 			// strings
 			[/"/, 'string.php', '@phpDoubleQuoteString'],
 			[/'/, 'string.php', '@phpSingleQuoteString'],
@@ -421,6 +426,52 @@ export const language = <languages.IMonarchLanguage>{
 			[/@escapes/, 'string.escape.php'],
 			[/\\./, 'string.escape.invalid.php'],
 			[/'/, 'string.php', '@pop']
+		],
+
+		phpHeredoc: [
+			[
+				/^\s*([a-zA-Z_]\w*)([;,)]?)/,
+				{
+					cases: {
+						'$1==$S2': [
+							{ token: 'string.heredoc.delimiter' },
+							{ token: 'delimiter.php', next: '@pop' }
+						],
+						'@default': ['string.heredoc', 'string.heredoc']
+					}
+				}
+			],
+			[/[^\\$]+/, 'string.heredoc'],
+			[/@escapes/, 'string.escape.php'],
+			[/\\./, 'string.escape.invalid.php'],
+			[
+				/[$a-zA-Z_]\w*/,
+				{
+					cases: {
+						'@phpPreDefinedVariables': 'variable.predefined.php',
+						'@default': 'variable.php'
+					}
+				}
+			],
+			[/./, 'string.heredoc']
+		],
+
+		phpNowdoc: [
+			[
+				/^\s*([a-zA-Z_]\w*)([;,)]?)/,
+				{
+					cases: {
+						'$1==$S2': [
+							{ token: 'string.heredoc.delimiter' },
+							{ token: 'delimiter.php', next: '@pop' }
+						],
+						'@default': ['string.heredoc', 'string.heredoc']
+					}
+				}
+			],
+			[/[^\\']+/, 'string.heredoc'],
+			[/\\./, 'string.escape.php'],
+			[/./, 'string.heredoc']
 		]
 	},
 
