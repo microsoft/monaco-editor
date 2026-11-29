@@ -15,14 +15,14 @@ testTokenization('diff', [
 		{ line: '@@ -1,3 +1,3 @@ function f()', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
 		{ line: ' context', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '-removed', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
-		{ line: '+added', tokens: [{ startIndex: 0, type: 'number.inserted.diff' }] },
+		{ line: '+added', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
 		{ line: '\\ No newline at end of file', tokens: [{ startIndex: 0, type: 'comment.diff' }] }
 	],
 	// inside a hunk, a removed line that starts with '-- ' is content, not a file header
 	[
 		{ line: '@@ -1,2 +1,1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
 		{ line: '--- a SQL comment', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
-		{ line: '+++ added with plus signs', tokens: [{ startIndex: 0, type: 'number.inserted.diff' }] }
+		{ line: '+++ added with plus signs', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] }
 	],
 	// a second file in the same patch starts with a new header
 	[
@@ -32,7 +32,7 @@ testTokenization('diff', [
 		{ line: '--- a/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '+++ b/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
-		{ line: '+b', tokens: [{ startIndex: 0, type: 'number.inserted.diff' }] }
+		{ line: '+b', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] }
 	],
 	// plain text before the first header is left alone
 	[
@@ -48,7 +48,7 @@ testTokenization('diff', [
 	// a snippet without a hunk header still colors its changed lines, file headers stay headers
 	[
 		{ line: '-old', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
-		{ line: '+new', tokens: [{ startIndex: 0, type: 'number.inserted.diff' }] },
+		{ line: '+new', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
 		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
 	],
@@ -76,8 +76,8 @@ testTokenization('diff', [
 		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
 		{ line: '-a', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
-		{ line: '+b', tokens: [{ startIndex: 0, type: 'number.inserted.diff' }] },
-		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '+b', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
 		{ line: '2.39.0', tokens: [{ startIndex: 0, type: '' }] },
 		{
 			line: 'From 4b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
@@ -85,5 +85,61 @@ testTokenization('diff', [
 		},
 		{ line: '+ not a patch line', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
+	],
+	// SHA-256 repositories: 64 hex characters after `From`
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f3b18e51a2c4f0d3b18e51a2c Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '- a bullet in the message', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
+	],
+	// header-like prose in a commit message does not end the message
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '--- release notes', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'diff is now faster', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'Index: summary', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '- first bullet', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '+ second bullet', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: ' a.txt | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
+		{
+			line: ' 1 file changed, 1 insertion(+), 1 deletion(-)',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '', tokens: [] },
+		{ line: 'diff --git a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
+	],
+	// a `---` inside the commit message, before the real separator
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: 'Bump foo from 1 to 2', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'updated-dependencies:', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '- dependency-name: foo', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: ' package.json | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
+		{
+			line: 'diff --git a/package.json b/package.json',
+			tokens: [{ startIndex: 0, type: 'keyword.diff' }]
+		}
+	],
+	// a removed line that is exactly `- ` stays a deletion and the hunk goes on
+	[
+		{ line: '@@ -1,3 +1,2 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: ' a', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: '+b', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
+		{ line: '@@ -9 +8 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '-c', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] }
 	]
 ]);
