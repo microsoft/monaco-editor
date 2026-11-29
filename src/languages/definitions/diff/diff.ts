@@ -49,6 +49,8 @@ export const language = <languages.IMonarchLanguage>{
 
 		// The patch of a `git format-patch` mail, like `root`, but its hunks end at the `-- ` signature.
 		mailpatch: [
+			// no hunk is open here (a pure rename or a mode change has none), so `-- ` is the signature
+			[/^-- $/, { token: '', switchTo: '@signature' }],
 			[hunkHeader, { token: 'metatag', switchTo: '@mailhunk' }],
 			[mailStart, { token: '', switchTo: '@message' }],
 			...patchLines
@@ -60,9 +62,23 @@ export const language = <languages.IMonarchLanguage>{
 		// and a `---` in the message all stay text. A line-based tokenizer cannot look at the
 		// lines after a `---`, so the separator itself is plain text too: coloring it would also
 		// color a `---` that is only part of the message (for example before `updated-dependencies:`).
+		//
+		// `git format-patch --no-stat` has no separator: the patch follows the message directly. A
+		// `diff --git` line only counts as that patch when the next line is a Git header line, so it
+		// is plain text until then (`maybegit`).
 		message: [
 			[/^---$/, { token: '', switchTo: '@separator' }],
+			[/^diff --git\s.*$/, { token: '', switchTo: '@maybegit' }],
 			[/.*$/, '']
+		],
+
+		// The line after a `diff --git` that has no separator before it.
+		maybegit: [
+			[
+				/^(?:index |new file mode |deleted file mode |old mode |new mode |similarity index |dissimilarity index |rename from |copy from |--- |Binary files ).*$/,
+				{ token: '@rematch', switchTo: '@mailpatch' }
+			],
+			[/.*$/, { token: '@rematch', switchTo: '@message' }]
 		],
 
 		// After a `---`: the diffstat and a blank line, then the patch: `diff --git`, a plain
@@ -71,7 +87,7 @@ export const language = <languages.IMonarchLanguage>{
 		separator: [
 			[/^ .+\|.*$/, ''],
 			[/^ \d+ files? changed.*$/, ''],
-			[/^ (?:create|delete) mode .*$/, ''],
+			[/^ (?:(?:create|delete) mode|mode change) .*$/, ''],
 			[/^ (?:rename|copy) .*$/, ''],
 			[/^$/, ''],
 			[/^diff --git\s.*$/, { token: 'keyword', switchTo: '@mailpatch' }],
@@ -95,12 +111,12 @@ export const language = <languages.IMonarchLanguage>{
 			[/.*$/, '']
 		],
 
-		// A hunk inside a format-patch mail. Here a `-- ` line is the signature that git appends
-		// (a removed line that is exactly `- ` is the only thing it could also be), and everything up
-		// to the next `From <id>` line is plain text. Outside a mail the same line stays a deletion.
+		// A hunk inside a format-patch mail. A `-- ` line is either the signature that git appends or
+		// a removed line that is exactly `- `; only the last one is the signature, so it waits in
+		// `maybesignature` for the line after it. Outside a mail the same line stays a deletion.
 		mailhunk: [
 			[hunkHeader, 'metatag'],
-			[/^-- $/, { token: '', switchTo: '@signature' }],
+			[/^-- $/, { token: '', switchTo: '@maybesignature' }],
 			[/^diff\s.*$/, { token: 'keyword', switchTo: '@mailpatch' }],
 			[/^Index:.*$/, { token: 'keyword', switchTo: '@mailpatch' }],
 			[mailStart, { token: '', switchTo: '@message' }],
@@ -108,6 +124,13 @@ export const language = <languages.IMonarchLanguage>{
 			[/^-.*$/, 'invalid.deleted'],
 			[/^\\.*$/, 'comment'],
 			[/.*$/, '']
+		],
+
+		// The line after a `-- `: the git version means it was the signature, anything else is a hunk
+		// line, so the `-- ` was a removed line and the hunk goes on (the `-- ` line itself stays uncolored).
+		maybesignature: [
+			[/^\d.*$/, { token: '', switchTo: '@signature' }],
+			[/.*$/, { token: '@rematch', switchTo: '@mailhunk' }]
 		],
 
 		// After the signature: the git version, then the next mail of the series (if any).

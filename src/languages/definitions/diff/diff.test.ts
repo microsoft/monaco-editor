@@ -227,5 +227,92 @@ testTokenization('diff', [
 		{ line: '+b', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
 		{ line: '@@ -9 +8 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
 		{ line: '-c', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] }
+	],
+	// a removed `- ` line inside a hunk of a mail is not the signature: the rest of the patch stays highlighted
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' a.txt | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' b.txt | 1 +', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{ line: 'diff --git a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'index 111..222 100644', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '@@ -1,2 +1,2 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: ' keep', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '+replacement', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
+		{ line: '-gone', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: 'diff --git a/b.txt b/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '+++ b/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '@@ -1 +1,2 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '+added', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
+		{ line: '\\ No newline at end of file', tokens: [{ startIndex: 0, type: 'comment.diff' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '2.39.0', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] }
+	],
+	// `git format-patch --no-stat` has no separator: a real header sequence starts the patch
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: 'Fix a thing', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{ line: 'diff --git a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'index 111..222 100644', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '-a', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: '+b', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '2.39.0', tokens: [{ startIndex: 0, type: '' }] }
+	],
+	// a mode change summary stays in the separator state
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' a.sh | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' mode change 100755 => 100644 a.sh', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{ line: 'diff --git a/a.sh b/a.sh', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'old mode 100755', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'new mode 100644', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'index 111..222', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/a.sh', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '+++ b/a.sh', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '-a', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: '+b', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '2.39.0', tokens: [{ startIndex: 0, type: '' }] }
+	],
+	// a pure rename has no hunk, so its `-- ` is the signature
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' a.txt => b.txt | 0', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' 1 file changed, 0 insertions(+), 0 deletions(-)', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' rename a.txt => b.txt (100%)', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{ line: 'diff --git a/a.txt b/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'similarity index 100%', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'rename from a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'rename to b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '2.39.0', tokens: [{ startIndex: 0, type: '' }] }
 	]
 ]);
