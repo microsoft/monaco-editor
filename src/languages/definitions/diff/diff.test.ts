@@ -242,7 +242,7 @@ testTokenization('diff', [
 		{ line: 'index 111..222 100644', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
-		{ line: '@@ -1,2 +1,2 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '@@ -1,3 +1,2 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
 		{ line: ' keep', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '+replacement', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
@@ -250,7 +250,7 @@ testTokenization('diff', [
 		{ line: 'diff --git a/b.txt b/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '--- a/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '+++ b/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
-		{ line: '@@ -1 +1,2 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '@@ -0,0 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
 		{ line: '+added', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
 		{ line: '\\ No newline at end of file', tokens: [{ startIndex: 0, type: 'comment.diff' }] },
 		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
@@ -266,7 +266,7 @@ testTokenization('diff', [
 		{ line: 'Fix a thing', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '', tokens: [] },
 		{ line: 'diff --git a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: '' }] },
-		{ line: 'index 111..222 100644', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'index 3b18e51..a2c4f0d 100644', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
@@ -274,6 +274,44 @@ testTokenization('diff', [
 		{ line: '+b', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
 		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '2.39.0', tokens: [{ startIndex: 0, type: '' }] }
+	],
+	// `git format-patch --signature`: text that cannot be part of a hunk after `-- ` is the signature, even when a later line looks like a removed line
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' a.txt | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{ line: 'diff --git a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'index 3b18e51..a2c4f0d 100644', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '-a', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: '+b', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'Release team', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '- contact the maintainers', tokens: [{ startIndex: 0, type: '' }] }
+	],
+	// a quoted `diff --git` line followed by header-like prose is still commit message text
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: 'diff --git a/example b/example', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '--- release notes', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '- message-only bullet', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'diff --git a/example b/example', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'index of changes', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '- another bullet', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' a.txt | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{ line: 'diff --git a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
 	],
 	// a mode change summary stays in the separator state
 	[
@@ -305,7 +343,10 @@ testTokenization('diff', [
 		},
 		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: ' a.txt => b.txt | 0', tokens: [{ startIndex: 0, type: '' }] },
-		{ line: ' 1 file changed, 0 insertions(+), 0 deletions(-)', tokens: [{ startIndex: 0, type: '' }] },
+		{
+			line: ' 1 file changed, 0 insertions(+), 0 deletions(-)',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
 		{ line: ' rename a.txt => b.txt (100%)', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '', tokens: [] },
 		{ line: 'diff --git a/a.txt b/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },

@@ -72,10 +72,12 @@ export const language = <languages.IMonarchLanguage>{
 			[/.*$/, '']
 		],
 
-		// The line after a `diff --git` that has no separator before it.
+		// The line after a `diff --git` that has no separator before it. Only the shape of a real Git
+		// header counts (an `index` line has object IDs, a `---` line has a path prefix or `/dev/null`),
+		// so a commit message that quotes the header line and goes on with prose stays text.
 		maybegit: [
 			[
-				/^(?:index |new file mode |deleted file mode |old mode |new mode |similarity index |dissimilarity index |rename from |copy from |--- |Binary files ).*$/,
+				/^(?:index [0-9a-f]{4,64}\.\.[0-9a-f]{4,64}(?: \d{6})?|(?:new file|deleted file|old|new) mode \d{6}|(?:similarity|dissimilarity) index \d+%|(?:rename|copy) from .+|--- (?:[a-z0-9]\/|\/dev\/null).*|Binary files .+ differ)$/,
 				{ token: '@rematch', switchTo: '@mailpatch' }
 			],
 			[/.*$/, { token: '@rematch', switchTo: '@message' }]
@@ -126,11 +128,17 @@ export const language = <languages.IMonarchLanguage>{
 			[/.*$/, '']
 		],
 
-		// The line after a `-- `: the git version means it was the signature, anything else is a hunk
-		// line, so the `-- ` was a removed line and the hunk goes on (the `-- ` line itself stays uncolored).
+		// The line after a `-- `. A line that can continue a unified hunk (a context, added or removed
+		// line, a `\` marker, a hunk header, the next file or the next mail) means the `-- ` was a removed
+		// line and the hunk goes on (the `-- ` line itself stays uncolored). Anything else cannot be
+		// part of a hunk, so the `-- ` was the signature separator: the git version, or the text of
+		// `--signature`.
 		maybesignature: [
-			[/^\d.*$/, { token: '', switchTo: '@signature' }],
-			[/.*$/, { token: '@rematch', switchTo: '@mailhunk' }]
+			[
+				/^(?:[-+ \\]|diff\s|Index:|[@]{2} |From [0-9a-f]{7,64}\s).*$/,
+				{ token: '@rematch', switchTo: '@mailhunk' }
+			],
+			[/.*$/, { token: '', switchTo: '@signature' }]
 		],
 
 		// After the signature: the git version, then the next mail of the series (if any).
