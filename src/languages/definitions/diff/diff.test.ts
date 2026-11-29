@@ -14,20 +14,20 @@ testTokenization('diff', [
 		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '@@ -1,3 +1,3 @@ function f()', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
 		{ line: ' context', tokens: [{ startIndex: 0, type: '' }] },
-		{ line: '-removed', tokens: [{ startIndex: 0, type: 'string.deleted.diff' }] },
+		{ line: '-removed', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
 		{ line: '+added', tokens: [{ startIndex: 0, type: 'number.inserted.diff' }] },
 		{ line: '\\ No newline at end of file', tokens: [{ startIndex: 0, type: 'comment.diff' }] }
 	],
 	// inside a hunk, a removed line that starts with '-- ' is content, not a file header
 	[
 		{ line: '@@ -1,2 +1,1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
-		{ line: '--- a SQL comment', tokens: [{ startIndex: 0, type: 'string.deleted.diff' }] },
+		{ line: '--- a SQL comment', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
 		{ line: '+++ added with plus signs', tokens: [{ startIndex: 0, type: 'number.inserted.diff' }] }
 	],
 	// a second file in the same patch starts with a new header
 	[
 		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
-		{ line: '-a', tokens: [{ startIndex: 0, type: 'string.deleted.diff' }] },
+		{ line: '-a', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
 		{ line: 'diff --git a/b.txt b/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '--- a/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '+++ b/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
@@ -37,6 +37,53 @@ testTokenization('diff', [
 	// plain text before the first header is left alone
 	[
 		{ line: 'Subject: [PATCH] fix', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
+	],
+	// `@` at the start of a line is not a hunk header
+	[
+		{ line: '@user reviewed this', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '@@ -1,2 +1,2 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '@@ not a header', tokens: [{ startIndex: 0, type: '' }] }
+	],
+	// a snippet without a hunk header still colors its changed lines, file headers stay headers
+	[
+		{ line: '-old', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: '+new', tokens: [{ startIndex: 0, type: 'number.inserted.diff' }] },
+		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
+	],
+	// header words need a word boundary
+	[
+		{ line: 'different behavior on Windows', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'indexing is slow', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'Index: a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'index 3b18e51..a2c4f0d', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
+	],
+	// git format-patch: the commit message is plain text, the signature ends the patch
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: 'Subject: [PATCH] fix', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{ line: 'different behavior on Windows', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '- a bullet in the message', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: ' a.txt | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'diff --git a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '-a', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: '+b', tokens: [{ startIndex: 0, type: 'number.inserted.diff' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '2.39.0', tokens: [{ startIndex: 0, type: '' }] },
+		{
+			line: 'From 4b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '+ not a patch line', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
 	]
 ]);

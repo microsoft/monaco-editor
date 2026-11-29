@@ -2,7 +2,7 @@ diff --git a/src/hello.js b/src/hello.js
 index 3b18e51..a2c4f0d 100644
 --- a/src/hello.js
 +++ b/src/hello.js
-@@ -1,7 +1,8 @@
+@@ -1,6 +1,7 @@
  function hello(name) {
 -	console.log('Hello ' + name);
 +	const greeting = `Hello ${name}`;
