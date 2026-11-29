@@ -867,6 +867,76 @@ testTokenization('cpp', [
 	],
 	[
 		{
+			// A double quote inside a character literal does not open a string
+			line: `[[vendor::attr('"')]]`,
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' }, // [[vendor
+				{ startIndex: 8, type: 'delimiter.cpp' }, // ::
+				{ startIndex: 10, type: 'annotation.cpp' }, // attr
+				{ startIndex: 14, type: 'delimiter.parenthesis.cpp' }, // (
+				{ startIndex: 15, type: 'string.cpp' }, // '"'
+				{ startIndex: 18, type: 'delimiter.parenthesis.cpp' }, // )
+				{ startIndex: 19, type: 'annotation.cpp' } // ]]
+			]
+		},
+		{
+			// the next line is ordinary code again
+			line: 'int x;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		{
+			// A raw string argument may hold an unescaped quote
+			line: '[[deprecated(R"(x " y)")]]',
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' }, // [[deprecated
+				{ startIndex: 12, type: 'delimiter.parenthesis.cpp' }, // (
+				{ startIndex: 13, type: 'string.raw.begin.cpp' }, // R"(
+				{ startIndex: 16, type: 'string.raw.cpp' }, // x " y
+				{ startIndex: 21, type: 'string.raw.end.cpp' }, // )"
+				{ startIndex: 23, type: 'delimiter.parenthesis.cpp' }, // )
+				{ startIndex: 24, type: 'annotation.cpp' } // ]]
+			]
+		},
+		{
+			line: 'int x;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		{
+			// A raw string argument may continue over several lines
+			line: '[[deprecated(R"(first',
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' },
+				{ startIndex: 12, type: 'delimiter.parenthesis.cpp' },
+				{ startIndex: 13, type: 'string.raw.begin.cpp' },
+				{ startIndex: 16, type: 'string.raw.cpp' }
+			]
+		},
+		{
+			line: 'second ")")]]',
+			tokens: [
+				{ startIndex: 0, type: 'string.raw.cpp' },
+				{ startIndex: 8, type: 'string.raw.end.cpp' },
+				{ startIndex: 10, type: 'delimiter.parenthesis.cpp' },
+				{ startIndex: 11, type: 'annotation.cpp' }
+			]
+		}
+	],
+	[
+		{
 			// Keywords inside a string literal argument are not highlighted as keywords
 			line: '[[nodiscard("using alignas")]]',
 			tokens: [

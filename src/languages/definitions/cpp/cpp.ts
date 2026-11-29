@@ -385,6 +385,11 @@ export const language = <languages.IMonarchLanguage>{
 
 		annotation: [
 			{ include: '@whitespace' },
+			// C++ 11 raw string, before the identifier rule so the `R` prefix is not an annotation name
+			[/@encoding?R\"(?:([^ ()\\\t]*))\(/, { token: 'string.raw.begin', next: '@raw.$1' }],
+			// characters, before the string quote so `'"'` does not open a string
+			[/'[^\\']'/, 'string'],
+			[/(')(@escapes)(')/, ['string', 'string.escape', 'string']],
 			[/"([^"\\]|\\.)*$/, 'string.invalid'], // non-terminated string
 			[/"/, 'string', '@string'],
 			[/using|alignas/, 'keyword'],
