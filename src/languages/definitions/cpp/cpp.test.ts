@@ -1021,9 +1021,97 @@ testTokenization('cpp', [
 		{
 			line: 'nb")]]',
 			tokens: [
-				{ startIndex: 0, type: 'string.cpp' }, // nb"
+				{ startIndex: 0, type: 'string.escape.cpp' }, // n, escaped by the backslash before the splice
+				{ startIndex: 1, type: 'string.cpp' }, // b"
 				{ startIndex: 3, type: 'delimiter.parenthesis.cpp' }, // )
 				{ startIndex: 4, type: 'annotation.cpp' } // ]]
+			]
+		},
+		{
+			line: 'int x;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		{
+			// The last backslash is spliced, so the one before it escapes the quote on the next line
+			line: '[[deprecated("a\\\\',
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' },
+				{ startIndex: 12, type: 'delimiter.parenthesis.cpp' },
+				{ startIndex: 13, type: 'string.cpp' }, // "a
+				{ startIndex: 15, type: 'string.escape.cpp' } // \\
+			]
+		},
+		{
+			line: '"body")]]',
+			tokens: [
+				{ startIndex: 0, type: 'string.escape.cpp' }, // "
+				{ startIndex: 1, type: 'string.cpp' }, // body"
+				{ startIndex: 6, type: 'delimiter.parenthesis.cpp' }, // )
+				{ startIndex: 7, type: 'annotation.cpp' } // ]]
+			]
+		},
+		{
+			line: 'int x;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		{
+			// A character literal continues over a line splice
+			line: `[[vendor::attr('a\\`,
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' }, // [[vendor
+				{ startIndex: 8, type: 'delimiter.cpp' }, // ::
+				{ startIndex: 10, type: 'annotation.cpp' }, // attr
+				{ startIndex: 14, type: 'delimiter.parenthesis.cpp' }, // (
+				{ startIndex: 15, type: 'string.cpp' } // 'a\
+			]
+		},
+		{
+			line: `"')]]`,
+			tokens: [
+				{ startIndex: 0, type: 'string.cpp' }, // "'
+				{ startIndex: 2, type: 'delimiter.parenthesis.cpp' }, // )
+				{ startIndex: 3, type: 'annotation.cpp' } // ]]
+			]
+		},
+		{
+			line: 'int y;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		{
+			// Digit separators after the radix point of a hexadecimal float stay in the number
+			line: `[[vendor::attr(0x1.A'Bp0, '"')]]`,
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' }, // [[vendor
+				{ startIndex: 8, type: 'delimiter.cpp' }, // ::
+				{ startIndex: 10, type: 'annotation.cpp' }, // attr
+				{ startIndex: 14, type: 'delimiter.parenthesis.cpp' }, // (
+				{ startIndex: 15, type: 'annotation.cpp' }, // 0x1.A'Bp0
+				{ startIndex: 24, type: 'delimiter.cpp' }, // ,
+				{ startIndex: 25, type: '' },
+				{ startIndex: 26, type: 'string.cpp' }, // '"'
+				{ startIndex: 29, type: 'delimiter.parenthesis.cpp' }, // )
+				{ startIndex: 30, type: 'annotation.cpp' } // ]]
 			]
 		},
 		{

@@ -396,6 +396,10 @@ export const language = <languages.IMonarchLanguage>{
 
 		string: [
 			[/[^\\"]+/, 'string'],
+			// C++ splices the last backslash of a line before it reads escapes, so a backslash in
+			// front of it escapes the first character of the next line
+			[/\\\\$/, { token: 'string.escape', next: '@splicedescape' }],
+			[/\\$/, 'string.escape'],
 			[/@escapes/, 'string.escape'],
 			[/\\./, 'string.escape.invalid'],
 			[/"/, 'string', '@pop']
@@ -407,6 +411,18 @@ export const language = <languages.IMonarchLanguage>{
 			[/\)/, 'string.raw']
 		],
 
+		splicedescape: [[/./, 'string.escape', '@pop']],
+
+		attributecharacter: [
+			[/[^\\']+/, 'string'],
+			[/\\\\$/, { token: 'string', next: '@attributecharacterescape' }],
+			[/\\$/, 'string'],
+			[/\\./, 'string'],
+			[/'/, 'string', '@pop']
+		],
+
+		attributecharacterescape: [[/./, 'string', '@pop']],
+
 		...attributeRawStates,
 
 		annotation: [
@@ -415,9 +431,12 @@ export const language = <languages.IMonarchLanguage>{
 			...attributeRawOpeners,
 			[/@encoding?R\"(?:([^ ()\\\t.]*))\(/, { token: 'string.raw.begin', next: '@raw.$1' }],
 			// numbers, so the digit separators in `1'2'3` do not open a character literal
-			[/\d(?:\w|'\w)*/, 'annotation'],
+			// (a hexadecimal float can also have them after the radix point)
+			[/\d(?:\w|'\w|\.)*/, 'annotation'],
 			// characters of any length, before the string quote so `'a"'` does not open a string
-			[/'(?:[^\\']|@escapes|\\.)*'/, 'string'],
+			[/'(?:[^\\']|\\.)*'/, 'string'],
+			// a character literal continued over a line splice
+			[/'(?=(?:[^\\']|\\.)*\\?\\$)/, { token: 'string', next: '@attributecharacter' }],
 			// a line ending in a backslash continues the string, whatever precedes that backslash
 			[/"(?:[^"\\]|\\.)*(?<!\\)$/, 'string.invalid'], // non-terminated string
 			[/"/, 'string', '@string'],
