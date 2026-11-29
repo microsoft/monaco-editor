@@ -937,6 +937,131 @@ testTokenization('cpp', [
 	],
 	[
 		{
+			// A dot is valid in a raw string delimiter and the whole delimiter closes the string
+			line: '[[deprecated(R"a.b(text)a.b")]]',
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' }, // [[deprecated
+				{ startIndex: 12, type: 'delimiter.parenthesis.cpp' }, // (
+				{ startIndex: 13, type: 'string.raw.begin.cpp' }, // R"a.b(
+				{ startIndex: 19, type: 'string.raw.cpp' }, // text
+				{ startIndex: 23, type: 'string.raw.end.cpp' }, // )a.b"
+				{ startIndex: 28, type: 'delimiter.parenthesis.cpp' }, // )
+				{ startIndex: 29, type: 'annotation.cpp' } // ]]
+			]
+		},
+		{
+			line: 'int x;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		{
+			// A partial match of a dotted delimiter does not close the string
+			line: '[[deprecated(R"a.b(x)a")y)a.b")]]',
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' },
+				{ startIndex: 12, type: 'delimiter.parenthesis.cpp' },
+				{ startIndex: 13, type: 'string.raw.begin.cpp' }, // R"a.b(
+				{ startIndex: 19, type: 'string.raw.cpp' }, // x)a")y
+				{ startIndex: 25, type: 'string.raw.end.cpp' }, // )a.b"
+				{ startIndex: 30, type: 'delimiter.parenthesis.cpp' },
+				{ startIndex: 31, type: 'annotation.cpp' }
+			]
+		},
+		{
+			line: 'int x;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		{
+			// A double quote inside a multicharacter literal does not open a string
+			line: `[[vendor::attr('a"')]]`,
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' }, // [[vendor
+				{ startIndex: 8, type: 'delimiter.cpp' }, // ::
+				{ startIndex: 10, type: 'annotation.cpp' }, // attr
+				{ startIndex: 14, type: 'delimiter.parenthesis.cpp' }, // (
+				{ startIndex: 15, type: 'string.cpp' }, // 'a"'
+				{ startIndex: 19, type: 'delimiter.parenthesis.cpp' }, // )
+				{ startIndex: 20, type: 'annotation.cpp' } // ]]
+			]
+		},
+		{
+			line: 'int x;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		{
+			// A line ending in two backslashes still continues the string: the last backslash is spliced
+			line: '[[deprecated("a\\\\',
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' },
+				{ startIndex: 12, type: 'delimiter.parenthesis.cpp' },
+				{ startIndex: 13, type: 'string.cpp' }, // "a
+				{ startIndex: 15, type: 'string.escape.cpp' } // \\
+			]
+		},
+		{
+			line: 'nb")]]',
+			tokens: [
+				{ startIndex: 0, type: 'string.cpp' }, // nb"
+				{ startIndex: 3, type: 'delimiter.parenthesis.cpp' }, // )
+				{ startIndex: 4, type: 'annotation.cpp' } // ]]
+			]
+		},
+		{
+			line: 'int x;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		{
+			// Digit separators stay with the number and do not open a character literal
+			line: `[[vendor::attr(1'2'3)]]`,
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' }, // [[vendor
+				{ startIndex: 8, type: 'delimiter.cpp' }, // ::
+				{ startIndex: 10, type: 'annotation.cpp' }, // attr
+				{ startIndex: 14, type: 'delimiter.parenthesis.cpp' }, // (
+				{ startIndex: 15, type: 'annotation.cpp' }, // 1'2'3
+				{ startIndex: 20, type: 'delimiter.parenthesis.cpp' }, // )
+				{ startIndex: 21, type: 'annotation.cpp' } // ]]
+			]
+		},
+		{
+			line: 'int x;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		{
 			// Keywords inside a string literal argument are not highlighted as keywords
 			line: '[[nodiscard("using alignas")]]',
 			tokens: [
