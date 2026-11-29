@@ -41,16 +41,19 @@ export const language = <languages.IMonarchLanguage>{
 		],
 
 		// The commit message of a `git format-patch` mail: plain text up to the `---` line that
-		// is followed by the diffstat or the patch. Only the exact `---` and a `diff --git` line
-		// end it, so header-like prose ("diff is now faster", "Index: summary") stays text.
+		// is followed by the diffstat or the patch. Only the separator state can end it, so a
+		// quoted `diff --git` line, header-like prose ("diff is now faster", "Index: summary")
+		// and a `---` in the message all stay text. A line-based tokenizer cannot look at the
+		// lines after a `---`, so the separator itself is plain text too: coloring it would also
+		// color a `---` that is only part of the message (for example before `updated-dependencies:`).
 		message: [
-			[/^---$/, { token: 'keyword', switchTo: '@separator' }],
-			[/^diff --git\s.*$/, { token: 'keyword', next: '@pop' }],
+			[/^---$/, { token: '', switchTo: '@separator' }],
 			[/.*$/, '']
 		],
 
-		// After a `---`: the diffstat and a blank line, then `diff --git`. Any other line means
-		// the `---` was part of the commit message (for example before `updated-dependencies:`).
+		// After a `---`: the diffstat and a blank line, then the patch: `diff --git`, a plain
+		// `diff -u` payload (`diff -u` line, `--- a/file` header or a hunk header). Any other
+		// line means the `---` was part of the commit message.
 		separator: [
 			[/^ .+\|.*$/, ''],
 			[/^ \d+ files? changed.*$/, ''],
@@ -58,7 +61,10 @@ export const language = <languages.IMonarchLanguage>{
 			[/^ (?:rename|copy) .*$/, ''],
 			[/^$/, ''],
 			[/^diff --git\s.*$/, { token: 'keyword', next: '@pop' }],
-			[/^---$/, 'keyword'],
+			[/^diff(?: -\S+)+\s.*$/, { token: 'keyword', next: '@pop' }],
+			[/^--- (?:[ab]\/|\/dev\/null|[^\t]*\t).*$/, { token: 'keyword', next: '@pop' }],
+			[hunkHeader, { token: 'metatag', switchTo: '@hunk' }],
+			[/^---$/, ''],
 			[/.*$/, { token: '', switchTo: '@message' }]
 		],
 

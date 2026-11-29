@@ -69,7 +69,7 @@ testTokenization('diff', [
 		{ line: '', tokens: [] },
 		{ line: 'different behavior on Windows', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '- a bullet in the message', tokens: [{ startIndex: 0, type: '' }] },
-		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: ' a.txt | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: 'diff --git a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
 		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
@@ -84,7 +84,7 @@ testTokenization('diff', [
 			tokens: [{ startIndex: 0, type: '' }]
 		},
 		{ line: '+ not a patch line', tokens: [{ startIndex: 0, type: '' }] },
-		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] }
 	],
 	// SHA-256 repositories: 64 hex characters after `From`
 	[
@@ -93,7 +93,7 @@ testTokenization('diff', [
 			tokens: [{ startIndex: 0, type: '' }]
 		},
 		{ line: '- a bullet in the message', tokens: [{ startIndex: 0, type: '' }] },
-		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] }
 	],
 	// header-like prose in a commit message does not end the message
 	[
@@ -106,7 +106,7 @@ testTokenization('diff', [
 		{ line: 'Index: summary', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '- first bullet', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '+ second bullet', tokens: [{ startIndex: 0, type: '' }] },
-		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: ' a.txt | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
 		{
 			line: ' 1 file changed, 1 insertion(+), 1 deletion(-)',
@@ -123,15 +123,86 @@ testTokenization('diff', [
 			tokens: [{ startIndex: 0, type: '' }]
 		},
 		{ line: 'Bump foo from 1 to 2', tokens: [{ startIndex: 0, type: '' }] },
-		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: 'updated-dependencies:', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '- dependency-name: foo', tokens: [{ startIndex: 0, type: '' }] },
-		{ line: '---', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: ' package.json | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
 		{
 			line: 'diff --git a/package.json b/package.json',
 			tokens: [{ startIndex: 0, type: 'keyword.diff' }]
 		}
+	],
+	// a quoted `diff --git` line in the commit message does not end the message
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: 'Handle output like', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'diff --git a/foo b/bar', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '- empty files', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' a.txt | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{ line: 'diff --git a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] }
+	],
+	// a format-patch mail whose payload is a plain `diff -u` diff
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '- a bullet in the message', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' a.txt | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{ line: 'diff -u a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '-a', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: '+b', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] }
+	],
+	// a plain `diff -u` payload without a `diff` line, headers with timestamps
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{
+			line: '--- old/a.txt\t2026-11-29 10:00:00.000000000 -0600',
+			tokens: [{ startIndex: 0, type: 'keyword.diff' }]
+		},
+		{
+			line: '+++ new/a.txt\t2026-11-29 10:00:01.000000000 -0600',
+			tokens: [{ startIndex: 0, type: 'keyword.diff' }]
+		},
+		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '-a', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] }
+	],
+	// a hunk header straight after the separator
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '+b', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] }
+	],
+	// prose after the separator is still message text
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'diff is now faster', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '- bullet', tokens: [{ startIndex: 0, type: '' }] }
 	],
 	// a removed line that is exactly `- ` stays a deletion and the hunk goes on
 	[
