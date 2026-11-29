@@ -20,6 +20,21 @@ export const conf: languages.LanguageConfiguration = {};
 // `[@]{2}` rather than `@@`: Monarch reads `@@` in a rule as one literal `@`.
 const hunkHeader = /^[@]{2} -\d+(?:,\d+)? \+\d+(?:,\d+)? [@]{2}.*$/;
 
+const mailStart = /^From [0-9a-f]{7,64}\s.*$/;
+
+// The lines that are the same in a plain diff and in the patch of a format-patch mail.
+const patchLines: languages.IMonarchLanguageRule[] = [
+	[/^(?:---|\+\+\+)(?:\s.*)?$/, 'keyword'],
+	[
+		/^(?:(?:diff|index|new file mode|deleted file mode|old mode|new mode|similarity index|dissimilarity index|rename from|rename to|copy from|copy to|Binary files|GIT binary patch)(?:\s.*)?|Index:.*)$/,
+		'keyword'
+	],
+	[/^=+$/, 'delimiter'],
+	[/^\+.*$/, 'type.inserted'],
+	[/^-.*$/, 'invalid.deleted'],
+	[/.*$/, '']
+];
+
 export const language = <languages.IMonarchLanguage>{
 	defaultToken: '',
 	tokenPostfix: '.diff',
@@ -28,16 +43,15 @@ export const language = <languages.IMonarchLanguage>{
 		// File header lines, and any `+` / `-` lines of a snippet that has no hunk header.
 		root: [
 			[hunkHeader, 'metatag', '@hunk'],
-			[/^From [0-9a-f]{7,64}\s.*$/, { token: '', next: '@message' }],
-			[/^(?:---|\+\+\+)(?:\s.*)?$/, 'keyword'],
-			[
-				/^(?:(?:diff|index|new file mode|deleted file mode|old mode|new mode|similarity index|dissimilarity index|rename from|rename to|copy from|copy to|Binary files|GIT binary patch)(?:\s.*)?|Index:.*)$/,
-				'keyword'
-			],
-			[/^=+$/, 'delimiter'],
-			[/^\+.*$/, 'type.inserted'],
-			[/^-.*$/, 'invalid.deleted'],
-			[/.*$/, '']
+			[mailStart, { token: '', next: '@message' }],
+			...patchLines
+		],
+
+		// The patch of a `git format-patch` mail, like `root`, but its hunks end at the `-- ` signature.
+		mailpatch: [
+			[hunkHeader, { token: 'metatag', switchTo: '@mailhunk' }],
+			[mailStart, { token: '', switchTo: '@message' }],
+			...patchLines
 		],
 
 		// The commit message of a `git format-patch` mail: plain text up to the `---` line that
@@ -60,10 +74,10 @@ export const language = <languages.IMonarchLanguage>{
 			[/^ (?:create|delete) mode .*$/, ''],
 			[/^ (?:rename|copy) .*$/, ''],
 			[/^$/, ''],
-			[/^diff --git\s.*$/, { token: 'keyword', next: '@pop' }],
-			[/^diff(?: -\S+)+\s.*$/, { token: 'keyword', next: '@pop' }],
-			[/^--- (?:[ab]\/|\/dev\/null|[^\t]*\t).*$/, { token: 'keyword', next: '@pop' }],
-			[hunkHeader, { token: 'metatag', switchTo: '@hunk' }],
+			[/^diff --git\s.*$/, { token: 'keyword', switchTo: '@mailpatch' }],
+			[/^diff(?: -\S+)+\s.*$/, { token: 'keyword', switchTo: '@mailpatch' }],
+			[/^--- (?:[ab]\/|\/dev\/null|[^\t]*\t).*$/, { token: 'keyword', switchTo: '@mailpatch' }],
+			[hunkHeader, { token: 'metatag', switchTo: '@mailhunk' }],
 			[/^---$/, ''],
 			[/.*$/, { token: '', switchTo: '@message' }]
 		],
@@ -73,12 +87,32 @@ export const language = <languages.IMonarchLanguage>{
 			[hunkHeader, 'metatag'],
 			[/^diff\s.*$/, { token: 'keyword', next: '@pop' }],
 			[/^Index:.*$/, { token: 'keyword', next: '@pop' }],
-			// the next mail of a `git format-patch --stdout` series; the `-- ` signature line stays on
-			// the deletion path because a removed line that is exactly `- ` looks the same
-			[/^From [0-9a-f]{7,64}\s.*$/, { token: '', switchTo: '@message' }],
+			// the next mail of a `git format-patch --stdout` series
+			[mailStart, { token: '', switchTo: '@message' }],
 			[/^\+.*$/, 'type.inserted'],
 			[/^-.*$/, 'invalid.deleted'],
 			[/^\\.*$/, 'comment'],
+			[/.*$/, '']
+		],
+
+		// A hunk inside a format-patch mail. Here a `-- ` line is the signature that git appends
+		// (a removed line that is exactly `- ` is the only thing it could also be), and everything up
+		// to the next `From <id>` line is plain text. Outside a mail the same line stays a deletion.
+		mailhunk: [
+			[hunkHeader, 'metatag'],
+			[/^-- $/, { token: '', switchTo: '@signature' }],
+			[/^diff\s.*$/, { token: 'keyword', switchTo: '@mailpatch' }],
+			[/^Index:.*$/, { token: 'keyword', switchTo: '@mailpatch' }],
+			[mailStart, { token: '', switchTo: '@message' }],
+			[/^\+.*$/, 'type.inserted'],
+			[/^-.*$/, 'invalid.deleted'],
+			[/^\\.*$/, 'comment'],
+			[/.*$/, '']
+		],
+
+		// After the signature: the git version, then the next mail of the series (if any).
+		signature: [
+			[mailStart, { token: '', switchTo: '@message' }],
 			[/.*$/, '']
 		]
 	}

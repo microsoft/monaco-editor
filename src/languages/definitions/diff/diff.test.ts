@@ -77,7 +77,7 @@ testTokenization('diff', [
 		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
 		{ line: '-a', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
 		{ line: '+b', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
-		{ line: '-- ', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '2.39.0', tokens: [{ startIndex: 0, type: '' }] },
 		{
 			line: 'From 4b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
@@ -204,7 +204,22 @@ testTokenization('diff', [
 		{ line: 'diff is now faster', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '- bullet', tokens: [{ startIndex: 0, type: '' }] }
 	],
-	// a removed line that is exactly `- ` stays a deletion and the hunk goes on
+	// the signature of a format-patch mail whose payload is a plain `diff -u`
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: 'diff -u a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '-a', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '2.39.0', tokens: [{ startIndex: 0, type: '' }] }
+	],
+	// a removed line that is exactly `- ` in a plain diff stays a deletion and the hunk goes on
 	[
 		{ line: '@@ -1,3 +1,2 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
 		{ line: ' a', tokens: [{ startIndex: 0, type: '' }] },
