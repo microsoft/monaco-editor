@@ -1355,9 +1355,9 @@ testTokenization('cpp', [
 		}
 	],
 	[
-		// a character literal continued over a splice-only line
+		// a pending character escape continued over a splice-only line
 		{
-			line: "[[vendor::attr('a\\",
+			line: "[[vendor::attr('a\\\\",
 			tokens: [
 				{ startIndex: 0, type: 'annotation.cpp' },
 				{ startIndex: 8, type: 'delimiter.cpp' },
@@ -1371,7 +1371,7 @@ testTokenization('cpp', [
 			tokens: [{ startIndex: 0, type: 'string.cpp' }]
 		},
 		{
-			line: `"')]]`,
+			line: `'')]]`,
 			tokens: [
 				{ startIndex: 0, type: 'string.cpp' },
 				{ startIndex: 2, type: 'delimiter.parenthesis.cpp' },
