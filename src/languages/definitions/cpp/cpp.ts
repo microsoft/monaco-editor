@@ -37,6 +37,30 @@ export const conf: languages.LanguageConfiguration = {
 	}
 };
 
+// A raw string delimiter may contain dots, but Monarch splits a state name on dots, so `$S2`
+// would see only the first part of `a.b`. Inside attribute arguments we therefore keep one raw
+// state per number of dots (`raw1` for `a.b`, `raw2` for `a.b.c`, up to the 16 characters a
+// delimiter may have) and rebuild the whole delimiter from its parts when matching the close.
+const maxRawDelimiterDots = 16;
+const rawDelimiterPart = String.raw`([^ ()\\\t.]*)`;
+const attributeRawOpeners: languages.IMonarchLanguageRule[] = [];
+const attributeRawStates: Record<string, languages.IMonarchLanguageRule[]> = {};
+for (let dots = 1; dots <= maxRawDelimiterDots; dots++) {
+	const parts = Array.from({ length: dots + 1 }, (_, i) => i + 1);
+	attributeRawOpeners.push([
+		new RegExp(`@encoding?R"${parts.map(() => rawDelimiterPart).join('\\.')}\\(`),
+		{ token: 'string.raw.begin', next: `@raw${dots}.${parts.map((i) => `$${i}`).join('.')}` }
+	]);
+	attributeRawStates[`raw${dots}`] = [
+		[/[^)]+/, 'string.raw'],
+		[
+			new RegExp(`\\)${parts.map((i) => `$S${i + 1}`).join('\\.')}"`),
+			{ token: 'string.raw.end', next: '@pop' }
+		],
+		[/\)/, 'string.raw']
+	];
+}
+
 export const language = <languages.IMonarchLanguage>{
 	defaultToken: '',
 	tokenPostfix: '.cpp',
@@ -372,6 +396,10 @@ export const language = <languages.IMonarchLanguage>{
 
 		string: [
 			[/[^\\"]+/, 'string'],
+			// C++ splices the last backslash of a line before it reads escapes, so a backslash in
+			// front of it escapes the first character of the next line
+			[/\\\\$/, { token: 'string.escape', next: '@splicedescape' }],
+			[/\\$/, 'string.escape'],
 			[/@escapes/, 'string.escape'],
 			[/\\./, 'string.escape.invalid'],
 			[/"/, 'string', '@pop']
@@ -383,8 +411,42 @@ export const language = <languages.IMonarchLanguage>{
 			[/\)/, 'string.raw']
 		],
 
+		// a line holding only a backslash is removed by the splice, so the pending escape waits for the next line
+		splicedescape: [
+			[/^\\$/, 'string.escape'],
+			[/./, 'string.escape', '@pop']
+		],
+
+		attributecharacter: [
+			[/[^\\']+/, 'string'],
+			[/\\\\$/, { token: 'string', next: '@attributecharacterescape' }],
+			[/\\$/, 'string'],
+			[/\\./, 'string'],
+			[/'/, 'string', '@pop']
+		],
+
+		attributecharacterescape: [
+			[/^\\$/, 'string'],
+			[/./, 'string', '@pop']
+		],
+
+		...attributeRawStates,
+
 		annotation: [
 			{ include: '@whitespace' },
+			// C++ 11 raw string, before the identifier rule so the `R` prefix is not an annotation name
+			...attributeRawOpeners,
+			[/@encoding?R\"(?:([^ ()\\\t.]*))\(/, { token: 'string.raw.begin', next: '@raw.$1' }],
+			// numbers, so the digit separators in `1'2'3` do not open a character literal
+			// (a hexadecimal float can also have them after the radix point)
+			[/\d(?:\w|'\w|\.)*/, 'annotation'],
+			// characters of any length, before the string quote so `'a"'` does not open a string
+			[/'(?:[^\\']|\\.)*'/, 'string'],
+			// a character literal continued over a line splice
+			[/'(?=(?:[^\\']|\\.)*\\?\\$)/, { token: 'string', next: '@attributecharacter' }],
+			// a line ending in a backslash continues the string, whatever precedes that backslash
+			[/"(?:[^"\\]|\\.)*(?<!\\)$/, 'string.invalid'], // non-terminated string
+			[/"/, 'string', '@string'],
 			[/using|alignas/, 'keyword'],
 			[/[a-zA-Z0-9_]+/, 'annotation'],
 			[/[,:]/, 'delimiter'],
