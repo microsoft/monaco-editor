@@ -257,6 +257,42 @@ testTokenization('diff', [
 		{ line: '2.39.0', tokens: [{ startIndex: 0, type: '' }] },
 		{ line: '', tokens: [] }
 	],
+	// `git format-patch` with `diff.suppressBlankEmpty=true`: an unprefixed empty context line
+	// must not end the patch; later additions and the second file still highlight.
+	[
+		{
+			line: 'From 3b18e51a2c4f0d3b18e51a2c4f0d3b18e51a2c4f Mon Sep 17 00:00:00 2001',
+			tokens: [{ startIndex: 0, type: '' }]
+		},
+		{ line: '---', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' a.txt | 3 +--', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' b.txt | 2 +-', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: ' 2 files changed, 2 insertions(+), 3 deletions(-)', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{ line: 'diff --git a/a.txt b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'index 7b58598..297a0cc 100644', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '+++ b/a.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '@@ -1,5 +1,4 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: ' lead', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] },
+		{ line: ' keep', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '-old tail', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: '+new tail', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
+		{ line: 'diff --git a/b.txt b/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: 'index 489ce0f..3e5126c 100644', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '--- a/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '+++ b/b.txt', tokens: [{ startIndex: 0, type: 'keyword.diff' }] },
+		{ line: '@@ -1 +1 @@', tokens: [{ startIndex: 0, type: 'metatag.diff' }] },
+		{ line: '-old', tokens: [{ startIndex: 0, type: 'invalid.deleted.diff' }] },
+		{ line: '\\ No newline at end of file', tokens: [{ startIndex: 0, type: 'comment.diff' }] },
+		{ line: '+new', tokens: [{ startIndex: 0, type: 'type.inserted.diff' }] },
+		{ line: '\\ No newline at end of file', tokens: [{ startIndex: 0, type: 'comment.diff' }] },
+		{ line: '-- ', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '2.47.3', tokens: [{ startIndex: 0, type: '' }] },
+		{ line: '', tokens: [] }
+	],
 	// `git format-patch --no-stat` has no separator: a real header sequence starts the patch
 	[
 		{

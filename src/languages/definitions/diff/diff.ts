@@ -133,7 +133,9 @@ export const language = <languages.IMonarchLanguage>{
 		// line and the hunk goes on (the `-- ` line itself stays uncolored). Anything else cannot be
 		// part of a hunk, so the `-- ` was the signature separator: the git version, or the text of
 		// `--signature`.
+		// Empty context lines may omit their prefix (`diff.suppressBlankEmpty`); wait for a nonempty line.
 		maybesignature: [
+			[/^$/, ''],
 			[
 				/^(?:[-+ \\]|diff\s|Index:|[@]{2} |From [0-9a-f]{7,64}\s).*$/,
 				{ token: '@rematch', switchTo: '@mailhunk' }
