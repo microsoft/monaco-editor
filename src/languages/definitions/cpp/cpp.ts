@@ -411,7 +411,11 @@ export const language = <languages.IMonarchLanguage>{
 			[/\)/, 'string.raw']
 		],
 
-		splicedescape: [[/./, 'string.escape', '@pop']],
+		// a line holding only a backslash is removed by the splice, so the pending escape waits for the next line
+		splicedescape: [
+			[/^\\$/, 'string.escape'],
+			[/./, 'string.escape', '@pop']
+		],
 
 		attributecharacter: [
 			[/[^\\']+/, 'string'],
@@ -421,7 +425,10 @@ export const language = <languages.IMonarchLanguage>{
 			[/'/, 'string', '@pop']
 		],
 
-		attributecharacterescape: [[/./, 'string', '@pop']],
+		attributecharacterescape: [
+			[/^\\$/, 'string'],
+			[/./, 'string', '@pop']
+		],
 
 		...attributeRawStates,
 

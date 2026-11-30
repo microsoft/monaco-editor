@@ -1271,5 +1271,121 @@ testTokenization('cpp', [
 				{ startIndex: 9, type: 'delimiter.cpp' }
 			]
 		}
+	],
+	[
+		// a line holding only a backslash is removed by the splice, so the escape that starts on the line
+		// before it still applies to the next character (here the quote, which must not close the string)
+		{
+			line: '[[deprecated("a\\\\',
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' },
+				{ startIndex: 12, type: 'delimiter.parenthesis.cpp' },
+				{ startIndex: 13, type: 'string.cpp' },
+				{ startIndex: 15, type: 'string.escape.cpp' }
+			]
+		},
+		{
+			line: '\\',
+			tokens: [{ startIndex: 0, type: 'string.escape.cpp' }]
+		},
+		{
+			line: '"b")]]',
+			tokens: [
+				{ startIndex: 0, type: 'string.escape.cpp' },
+				{ startIndex: 1, type: 'string.cpp' },
+				{ startIndex: 3, type: 'delimiter.parenthesis.cpp' },
+				{ startIndex: 4, type: 'annotation.cpp' }
+			]
+		},
+		{
+			line: 'int x;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		// the same splice-only line in ordinary code: the shared string state must not leak into the next declaration
+		{
+			line: 'auto s = "x\\',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.auto.cpp' },
+				{ startIndex: 4, type: '' },
+				{ startIndex: 5, type: 'identifier.cpp' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'delimiter.cpp' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'string.cpp' },
+				{ startIndex: 11, type: 'string.escape.cpp' }
+			]
+		},
+		{
+			line: 'a\\\\',
+			tokens: [
+				{ startIndex: 0, type: 'string.cpp' },
+				{ startIndex: 1, type: 'string.escape.cpp' }
+			]
+		},
+		{
+			line: '\\',
+			tokens: [{ startIndex: 0, type: 'string.escape.cpp' }]
+		},
+		{
+			line: '\\\\',
+			tokens: [{ startIndex: 0, type: 'string.escape.cpp' }]
+		},
+		{
+			line: '";',
+			tokens: [
+				{ startIndex: 0, type: 'string.cpp' },
+				{ startIndex: 1, type: 'delimiter.cpp' }
+			]
+		},
+		{
+			line: 'int x;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
+	],
+	[
+		// a character literal continued over a splice-only line
+		{
+			line: "[[vendor::attr('a\\",
+			tokens: [
+				{ startIndex: 0, type: 'annotation.cpp' },
+				{ startIndex: 8, type: 'delimiter.cpp' },
+				{ startIndex: 10, type: 'annotation.cpp' },
+				{ startIndex: 14, type: 'delimiter.parenthesis.cpp' },
+				{ startIndex: 15, type: 'string.cpp' }
+			]
+		},
+		{
+			line: '\\',
+			tokens: [{ startIndex: 0, type: 'string.cpp' }]
+		},
+		{
+			line: `"')]]`,
+			tokens: [
+				{ startIndex: 0, type: 'string.cpp' },
+				{ startIndex: 2, type: 'delimiter.parenthesis.cpp' },
+				{ startIndex: 3, type: 'annotation.cpp' }
+			]
+		},
+		{
+			line: 'int y;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		}
 	]
 ]);
