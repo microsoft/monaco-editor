@@ -10,12 +10,12 @@ export const conf: languages.LanguageConfiguration = {
 		lineComment: '//',
 		blockComment: ['/*', '*/']
 	},
+	// `end` closes blocks, functions and indexing (x(end)), and nested functions make a
+	// function/endfunction pair ambiguous, so only the bracket characters are paired.
 	brackets: [
 		['{', '}'],
 		['[', ']'],
-		['(', ')'],
-		// `end` also appears inside indexing (x(end)), so only function/endfunction is a safe pair
-		['function', 'endfunction']
+		['(', ')']
 	],
 	autoClosingPairs: [
 		{ open: '{', close: '}' },
@@ -161,9 +161,9 @@ export const language = <languages.IMonarchLanguage>{
 		// state that can outlive a line starts with a `^` rule that leaves it.
 		// Monarch only applies a `^` rule at the start of a physical line.
 		root: [
-			// line continuation: the dots themselves are a comment; what follows is handled
-			// by the continuation state, so a block comment opened after the dots still works
-			[/\.\.+/, { token: 'comment', next: '@continuation' }],
+			// line continuation: two or more dots that end the line (optionally followed by a
+			// comment). `cd ..;` is a path argument, not a continuation.
+			[/\.\.+(?=[ \t]*(\/\/|\/\*|$))/, { token: 'comment', next: '@continuation' }],
 
 			// %-constants and other %-names
 			[
@@ -177,8 +177,9 @@ export const language = <languages.IMonarchLanguage>{
 			],
 
 			// identifiers, keywords and common functions; Scilab names may use non-ASCII letters
+			// and a trailing `?` (value? = 1)
 			[
-				/[a-zA-Z_\u0080-\uFFFF][\w\u0080-\uFFFF]*/,
+				/[a-zA-Z_\u0080-\uFFFF][\w\u0080-\uFFFF]*\??/,
 				{
 					cases: {
 						'@keywords': 'keyword',
@@ -215,14 +216,28 @@ export const language = <languages.IMonarchLanguage>{
 		// a quote right after a value is the transpose operator, not a string;
 		// the context never survives the end of the line
 		afterValue: [
+			// `A...` keeps the value context for the line that follows (see continuationValue)
+			[/\.\.+(?=[ \t]*(\/\/|\/\*|$))/, { token: 'comment', next: '@continuationValue' }],
 			[/^./, { token: '@rematch', next: '@pop' }],
 			[/'+/, { token: 'operator', next: '@pop' }],
 			[/./, { token: '@rematch', next: '@pop' }]
 		],
 
-		// after `...`: the rest of the line is ignored, except that a block comment may open
-		continuation: [
+		// after `...` that does not follow a value: the next line starts a new expression
+		continuation: [[/^./, { token: '@rematch', next: '@pop' }], { include: '@continuationRest' }],
+
+		// after `...` that follows a value (`x = [A...` newline `']`): a quote at the start
+		// of the next line is still a transpose, as in the released Scilab lexer
+		continuationValue: [
+			[/^'+/, { token: 'operator', next: '@pop' }],
 			[/^./, { token: '@rematch', next: '@pop' }],
+			{ include: '@continuationRest' }
+		],
+
+		// the rest of a continuation line is ignored: `//` ends the line first, so a `/*`
+		// inside a line comment does not open a block; `/*` opens a block that may span lines
+		continuationRest: [
+			[/\/\/.*$/, 'comment'],
 			[/\/\*/, 'comment', '@comment'],
 			[/[^\/]+/, 'comment'],
 			[/\//, 'comment']
@@ -240,18 +255,24 @@ export const language = <languages.IMonarchLanguage>{
 			[/[\/*]/, 'comment']
 		],
 
+		// inside either string, `"'` and `'"` are literal apostrophe and double quote
+		// (scanscilab.ll, SIMPLESTRING and DOUBLESTRING), so they do not end the string
 		dqstring: [
 			[/^./, { token: '@rematch', next: '@pop' }],
 			[/""/, 'string.escape'],
+			[/"'|'"/, 'string.escape'],
 			[/"/, 'string', '@pop'],
-			[/[^"]+/, 'string']
+			[/[^"']+/, 'string'],
+			[/'/, 'string']
 		],
 
 		sqstring: [
 			[/^./, { token: '@rematch', next: '@pop' }],
 			[/''/, 'string.escape'],
+			[/"'|'"/, 'string.escape'],
 			[/'/, 'string', '@pop'],
-			[/[^']+/, 'string']
+			[/[^"']+/, 'string'],
+			[/"/, 'string']
 		]
 	}
 };

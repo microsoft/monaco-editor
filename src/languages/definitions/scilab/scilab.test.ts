@@ -120,6 +120,8 @@ testTokenization('scilab', [
 
 	[
 		{
+			// text after the dots is not a continuation (Scilab's LINEBREAK state only allows
+			// whitespace or a comment there), so the dots are delimiters
 			line: 'a = 1 ... cont',
 			tokens: [
 				{ startIndex: 0, type: 'identifier.scilab' },
@@ -128,7 +130,9 @@ testTokenization('scilab', [
 				{ startIndex: 3, type: '' },
 				{ startIndex: 4, type: 'number.scilab' },
 				{ startIndex: 5, type: '' },
-				{ startIndex: 6, type: 'comment.scilab' }
+				{ startIndex: 6, type: 'delimiter.scilab' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'identifier.scilab' }
 			]
 		}
 	],
@@ -193,7 +197,9 @@ testTokenization('scilab', [
 				{ startIndex: 3, type: '' },
 				{ startIndex: 4, type: 'number.scilab' },
 				{ startIndex: 5, type: '' },
-				{ startIndex: 6, type: 'comment.scilab' }
+				{ startIndex: 6, type: 'delimiter.scilab' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'identifier.scilab' }
 			]
 		}
 	],
@@ -297,6 +303,174 @@ testTokenization('scilab', [
 		{
 			line: "'hello'",
 			tokens: [{ startIndex: 0, type: 'string.scilab' }]
+		}
+	],
+
+	// a name may end in ?, so the quote after it is a transpose
+	[
+		{
+			line: "value? = [1 2]; y = value?'; disp(y);",
+			tokens: [
+				{ startIndex: 0, type: 'identifier.scilab' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'operator.scilab' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'delimiter.square.scilab' },
+				{ startIndex: 10, type: 'number.scilab' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'number.scilab' },
+				{ startIndex: 13, type: 'delimiter.square.scilab' },
+				{ startIndex: 14, type: 'delimiter.scilab' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'identifier.scilab' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'operator.scilab' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'identifier.scilab' },
+				{ startIndex: 26, type: 'operator.scilab' },
+				{ startIndex: 27, type: 'delimiter.scilab' },
+				{ startIndex: 28, type: '' },
+				{ startIndex: 29, type: 'predefined.scilab' },
+				{ startIndex: 33, type: 'delimiter.parenthesis.scilab' },
+				{ startIndex: 34, type: 'identifier.scilab' },
+				{ startIndex: 35, type: 'delimiter.parenthesis.scilab' },
+				{ startIndex: 36, type: 'delimiter.scilab' }
+			]
+		}
+	],
+
+	// `cd ..` is a path argument: the dots are not a continuation, so disp runs as code
+	[
+		{
+			line: 'cd ..; disp(pwd());',
+			tokens: [
+				{ startIndex: 0, type: 'predefined.scilab' },
+				{ startIndex: 2, type: '' },
+				{ startIndex: 3, type: 'delimiter.scilab' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'predefined.scilab' },
+				{ startIndex: 11, type: 'delimiter.parenthesis.scilab' },
+				{ startIndex: 12, type: 'predefined.scilab' },
+				{ startIndex: 15, type: 'delimiter.parenthesis.scilab' },
+				{ startIndex: 18, type: 'delimiter.scilab' }
+			]
+		}
+	],
+
+	// `"'` inside a double-quoted string is a literal apostrophe (scanscilab.ll), not the end of the string
+	[
+		{
+			line: 's = "don"\'t"; disp(s);',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.scilab' },
+				{ startIndex: 1, type: '' },
+				{ startIndex: 2, type: 'operator.scilab' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'string.scilab' },
+				{ startIndex: 8, type: 'string.escape.scilab' },
+				{ startIndex: 10, type: 'string.scilab' },
+				{ startIndex: 12, type: 'delimiter.scilab' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'predefined.scilab' },
+				{ startIndex: 18, type: 'delimiter.parenthesis.scilab' },
+				{ startIndex: 19, type: 'identifier.scilab' },
+				{ startIndex: 20, type: 'delimiter.parenthesis.scilab' },
+				{ startIndex: 21, type: 'delimiter.scilab' }
+			]
+		}
+	],
+
+	// a quote at the start of the line after a continuation that followed a value is a transpose
+	[
+		{
+			line: 'x = [A...',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.scilab' },
+				{ startIndex: 1, type: '' },
+				{ startIndex: 2, type: 'operator.scilab' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.scilab' },
+				{ startIndex: 5, type: 'identifier.scilab' },
+				{ startIndex: 6, type: 'comment.scilab' }
+			]
+		},
+		{
+			line: "']; disp(x);",
+			tokens: [
+				{ startIndex: 0, type: 'operator.scilab' },
+				{ startIndex: 1, type: 'delimiter.square.scilab' },
+				{ startIndex: 2, type: 'delimiter.scilab' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'predefined.scilab' },
+				{ startIndex: 8, type: 'delimiter.parenthesis.scilab' },
+				{ startIndex: 9, type: 'identifier.scilab' },
+				{ startIndex: 10, type: 'delimiter.parenthesis.scilab' },
+				{ startIndex: 11, type: 'delimiter.scilab' }
+			]
+		}
+	],
+
+	// `//` ends the line before `/*` is looked for, so a `/*` in a line comment opens no block
+	[
+		{
+			line: 'x = 1 + ... // example: /*',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.scilab' },
+				{ startIndex: 1, type: '' },
+				{ startIndex: 2, type: 'operator.scilab' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'number.scilab' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'operator.scilab' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'comment.scilab' }
+			]
+		},
+		{
+			line: '2;',
+			tokens: [
+				{ startIndex: 0, type: 'number.scilab' },
+				{ startIndex: 1, type: 'delimiter.scilab' }
+			]
+		},
+		{
+			line: 'disp(x);',
+			tokens: [
+				{ startIndex: 0, type: 'predefined.scilab' },
+				{ startIndex: 4, type: 'delimiter.parenthesis.scilab' },
+				{ startIndex: 5, type: 'identifier.scilab' },
+				{ startIndex: 6, type: 'delimiter.parenthesis.scilab' },
+				{ startIndex: 7, type: 'delimiter.scilab' }
+			]
+		}
+	],
+
+	// a block comment opened after the dots spans the next line and closes before 2;
+	[
+		{
+			line: 'x = 1 + ... /* note',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.scilab' },
+				{ startIndex: 1, type: '' },
+				{ startIndex: 2, type: 'operator.scilab' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'number.scilab' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'operator.scilab' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'comment.scilab' }
+			]
+		},
+		{
+			line: 'still a comment */',
+			tokens: [{ startIndex: 0, type: 'comment.scilab' }]
+		},
+		{
+			line: '2;',
+			tokens: [
+				{ startIndex: 0, type: 'number.scilab' },
+				{ startIndex: 1, type: 'delimiter.scilab' }
+			]
 		}
 	]
 ]);
