@@ -3,6 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { strict as assert } from 'assert';
+import { test } from 'node:test';
+import { editor } from '../../../editor';
+import { loadLanguage } from '../_.contribution';
 import { testTokenization } from '../test/testRunner';
 
 testTokenization('scilab', [
@@ -474,3 +478,43 @@ testTokenization('scilab', [
 		}
 	]
 ]);
+
+// Check the review regressions by token at the following statement, not just that tokenization runs.
+
+test('scilab review regressions', async () => {
+	await loadLanguage('scilab');
+	await new Promise((resolve) => setTimeout(resolve, 0));
+	function tokenAt(text: string, line: number, word: string): string {
+		const lines = text.split('\n');
+		const offset = lines[line].indexOf(word);
+		assert.notEqual(offset, -1);
+		const tokens = editor.tokenize(text, 'scilab')[line];
+		return tokens.filter((token) => token.offset <= offset).at(-1)!.type;
+	}
+	assert.deepEqual(
+		[
+			tokenAt("%data? = [1 2]; y = %data?'; disp(y);", 0, 'disp'),
+			tokenAt('cd .. /* parent directory */; disp(pwd());', 0, 'disp'),
+			tokenAt('s = "it\'\'"; disp(s);', 0, 'disp'),
+			tokenAt('s = \'say ""\'; disp(s);', 0, 'disp'),
+			tokenAt("n = 1...\n\n'hello'; disp(n);", 2, "'hello'"),
+			tokenAt("n = 1\n...\n'hello'; disp(n);", 2, "'hello'")
+		],
+		[
+			'predefined.scilab',
+			'predefined.scilab',
+			'predefined.scilab',
+			'predefined.scilab',
+			'string.scilab',
+			'string.scilab'
+		]
+	);
+	assert.equal(tokenAt("y = %data?';", 0, "'"), 'operator.scilab');
+	assert.equal(tokenAt('  cd .. /* parent */; disp(pwd());', 0, '..'), 'delimiter.scilab');
+	assert.equal(tokenAt('x = 0; cd .. /* parent */; disp(pwd());', 0, 'disp'), 'predefined.scilab');
+	assert.equal(tokenAt('x = cd .. // continue\n2;', 0, '..'), 'comment.scilab');
+	assert.equal(tokenAt('x = 1 + .. // note\n2;', 1, '2'), 'number.scilab');
+	assert.equal(tokenAt("x = [A...\n']; disp(x);", 1, "'"), 'operator.scilab');
+	assert.equal(tokenAt('s = "it\'\'"; disp(s);', 0, "''"), 'string.escape.scilab');
+	assert.equal(tokenAt('s = \'say ""\'; disp(s);', 0, '""'), 'string.escape.scilab');
+});

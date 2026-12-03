@@ -161,13 +161,23 @@ export const language = <languages.IMonarchLanguage>{
 		// state that can outlive a line starts with a `^` rule that leaves it.
 		// Monarch only applies a `^` rule at the start of a physical line.
 		root: [
+			// In command syntax cd .. denotes the parent directory, even before a comment.
+			[
+				/^([ \t]*)(cd)([ \t]+)(\.\.)(?=[ \t]*(?:\/\*|\/\/|;|$))/,
+				['', 'predefined', '', 'delimiter']
+			],
+			[
+				/([;,])([ \t]*)(cd)([ \t]+)(\.\.)(?=[ \t]*(?:\/\*|\/\/|;|$))/,
+				['delimiter', '', 'predefined', '', 'delimiter']
+			],
+
 			// line continuation: two or more dots that end the line (optionally followed by a
 			// comment). `cd ..;` is a path argument, not a continuation.
 			[/\.\.+(?=[ \t]*(\/\/|\/\*|$))/, { token: 'comment', next: '@continuation' }],
 
 			// %-constants and other %-names
 			[
-				/%[a-zA-Z_]\w*/,
+				/%[a-zA-Z_]\w*\??/,
 				{
 					cases: {
 						'@constants': { token: 'constant', next: '@afterValue' },
@@ -216,9 +226,11 @@ export const language = <languages.IMonarchLanguage>{
 		// a quote right after a value is the transpose operator, not a string;
 		// the context never survives the end of the line
 		afterValue: [
+			// An ordinary newline clears the value before examining a new continuation.
+			[/^$/, { token: '', next: '@pop' }],
+			[/^./, { token: '@rematch', next: '@pop' }],
 			// `A...` keeps the value context for the line that follows (see continuationValue)
 			[/\.\.+(?=[ \t]*(\/\/|\/\*|$))/, { token: 'comment', next: '@continuationValue' }],
-			[/^./, { token: '@rematch', next: '@pop' }],
 			[/'+/, { token: 'operator', next: '@pop' }],
 			[/./, { token: '@rematch', next: '@pop' }]
 		],
@@ -229,6 +241,7 @@ export const language = <languages.IMonarchLanguage>{
 		// after `...` that follows a value (`x = [A...` newline `']`): a quote at the start
 		// of the next line is still a transpose, as in the released Scilab lexer
 		continuationValue: [
+			[/^$/, { token: '', next: '@pop' }],
 			[/^'+/, { token: 'operator', next: '@pop' }],
 			[/^./, { token: '@rematch', next: '@pop' }],
 			{ include: '@continuationRest' }
@@ -259,8 +272,7 @@ export const language = <languages.IMonarchLanguage>{
 		// (scanscilab.ll, SIMPLESTRING and DOUBLESTRING), so they do not end the string
 		dqstring: [
 			[/^./, { token: '@rematch', next: '@pop' }],
-			[/""/, 'string.escape'],
-			[/"'|'"/, 'string.escape'],
+			[/""|''|"'|'"/, 'string.escape'],
 			[/"/, 'string', '@pop'],
 			[/[^"']+/, 'string'],
 			[/'/, 'string']
@@ -268,8 +280,7 @@ export const language = <languages.IMonarchLanguage>{
 
 		sqstring: [
 			[/^./, { token: '@rematch', next: '@pop' }],
-			[/''/, 'string.escape'],
-			[/"'|'"/, 'string.escape'],
+			[/""|''|"'|'"/, 'string.escape'],
 			[/'/, 'string', '@pop'],
 			[/[^"']+/, 'string'],
 			[/"/, 'string']
