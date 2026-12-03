@@ -14,12 +14,8 @@ export const conf: languages.LanguageConfiguration = {
 		['{', '}'],
 		['[', ']'],
 		['(', ')'],
-		['function', 'endfunction'],
-		['if', 'end'],
-		['for', 'end'],
-		['while', 'end'],
-		['select', 'end'],
-		['try', 'end']
+		// `end` also appears inside indexing (x(end)), so only function/endfunction is a safe pair
+		['function', 'endfunction']
 	],
 	autoClosingPairs: [
 		{ open: '{', close: '}' },
@@ -160,39 +156,14 @@ export const language = <languages.IMonarchLanguage>{
 		{ open: '{', close: '}', token: 'delimiter.curly' }
 	],
 
-	operators: [
-		'+',
-		'-',
-		'*',
-		'/',
-		'\\',
-		'^',
-		'**',
-		'.*',
-		'./',
-		'.\\',
-		'.^',
-		'==',
-		'~=',
-		'<>',
-		'<',
-		'>',
-		'<=',
-		'>=',
-		'=',
-		'&',
-		'|',
-		'~',
-		'@',
-		':'
-	],
-
-	symbols: /[=><~&|+\-*\/\\^@:.]+/,
-
 	tokenizer: {
+		// Strings and block comments may not be closed on their line, so every
+		// state that can outlive a line starts with a `^` rule that leaves it.
+		// Monarch only applies a `^` rule at the start of a physical line.
 		root: [
-			// line continuation: everything after '...' is ignored
-			[/\.\.\..*$/, 'comment'],
+			// line continuation: the dots themselves are a comment; what follows is handled
+			// by the continuation state, so a block comment opened after the dots still works
+			[/\.\.+/, { token: 'comment', next: '@continuation' }],
 
 			// %-constants and other %-names
 			[
@@ -205,9 +176,9 @@ export const language = <languages.IMonarchLanguage>{
 				}
 			],
 
-			// identifiers, keywords and common functions
+			// identifiers, keywords and common functions; Scilab names may use non-ASCII letters
 			[
-				/[a-zA-Z_]\w*/,
+				/[a-zA-Z_\u0080-\uFFFF][\w\u0080-\uFFFF]*/,
 				{
 					cases: {
 						'@keywords': 'keyword',
@@ -219,37 +190,42 @@ export const language = <languages.IMonarchLanguage>{
 
 			{ include: '@whitespace' },
 
-			// numbers
+			// numbers: a dot is part of the number only if it does not start an operator
+			// (2.*x, 2./x, 2.^x, 2.') or a continuation (1...)
 			[/0[xX][0-9a-fA-F]+/, { token: 'number.hex', next: '@afterValue' }],
-			[/(\d+\.?\d*|\.\d+)([eEdD][\-+]?\d+)?/, { token: 'number', next: '@afterValue' }],
+			[
+				/(\d+(\.(?![*\/\\^'.]))?\d*|\.\d+)([eEdD][\-+]?\d+)?/,
+				{ token: 'number', next: '@afterValue' }
+			],
 
 			// brackets; a quote directly after a closing bracket is a transpose
 			[/[(\[{]/, '@brackets'],
 			[/[)\]}]/, { token: '@brackets', next: '@afterValue' }],
 
-			// operators, including the element-wise and transpose forms
+			// operators, one token each, longest first, so that =- or =/* never fuse
+			[/\.\*|\.\/|\.\\|\.\^|\*\*|==|~=|<>|<=|>=|[+\-*\/\\^=<>&|~@:]/, 'operator'],
 			[/\.'/, 'operator'],
-			[
-				/@symbols/,
-				{
-					cases: {
-						'@operators': 'operator',
-						'@default': 'delimiter'
-					}
-				}
-			],
 			[/[;,.]/, 'delimiter'],
 
-			// strings: both quote characters start a string here, a doubled quote is an escaped quote
+			// strings: both quote characters start a string, a doubled quote is an escaped quote
 			[/"/, 'string', '@dqstring'],
 			[/'/, 'string', '@sqstring']
 		],
 
-		// a quote right after a value is the transpose operator, not a string
+		// a quote right after a value is the transpose operator, not a string;
+		// the context never survives the end of the line
 		afterValue: [
+			[/^./, { token: '@rematch', next: '@pop' }],
 			[/'+/, { token: 'operator', next: '@pop' }],
-			[/$/, { token: '', next: '@pop' }],
 			[/./, { token: '@rematch', next: '@pop' }]
+		],
+
+		// after `...`: the rest of the line is ignored, except that a block comment may open
+		continuation: [
+			[/^./, { token: '@rematch', next: '@pop' }],
+			[/\/\*/, 'comment', '@comment'],
+			[/[^\/]+/, 'comment'],
+			[/\//, 'comment']
 		],
 
 		whitespace: [
@@ -265,15 +241,17 @@ export const language = <languages.IMonarchLanguage>{
 		],
 
 		dqstring: [
-			[/[^"]+/, 'string'],
+			[/^./, { token: '@rematch', next: '@pop' }],
 			[/""/, 'string.escape'],
-			[/"/, 'string', '@pop']
+			[/"/, 'string', '@pop'],
+			[/[^"]+/, 'string']
 		],
 
 		sqstring: [
-			[/[^']+/, 'string'],
+			[/^./, { token: '@rematch', next: '@pop' }],
 			[/''/, 'string.escape'],
-			[/'/, 'string', '@pop']
+			[/'/, 'string', '@pop'],
+			[/[^']+/, 'string']
 		]
 	}
 };
