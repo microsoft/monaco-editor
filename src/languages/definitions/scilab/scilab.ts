@@ -242,6 +242,7 @@ export const language = <languages.IMonarchLanguage>{
 		// of the next line is still a transpose, as in the released Scilab lexer
 		continuationValue: [
 			[/^$/, { token: '', next: '@pop' }],
+			[/^\.\.+(?=[ \t]*(\/\/|\/\*|$))/, 'comment'],
 			[/^'+/, { token: 'operator', next: '@pop' }],
 			[/^./, { token: '@rematch', next: '@pop' }],
 			{ include: '@continuationRest' }

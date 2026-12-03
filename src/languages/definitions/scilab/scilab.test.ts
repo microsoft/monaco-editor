@@ -489,7 +489,8 @@ test('scilab review regressions', async () => {
 		const offset = lines[line].indexOf(word);
 		assert.notEqual(offset, -1);
 		const tokens = editor.tokenize(text, 'scilab')[line];
-		return tokens.filter((token) => token.offset <= offset).at(-1)!.type;
+		const matching = tokens.filter((token) => token.offset <= offset);
+		return matching[matching.length - 1].type;
 	}
 	assert.deepEqual(
 		[
@@ -515,6 +516,8 @@ test('scilab review regressions', async () => {
 	assert.equal(tokenAt('x = cd .. // continue\n2;', 0, '..'), 'comment.scilab');
 	assert.equal(tokenAt('x = 1 + .. // note\n2;', 1, '2'), 'number.scilab');
 	assert.equal(tokenAt("x = [A...\n']; disp(x);", 1, "'"), 'operator.scilab');
+	assert.equal(tokenAt("x = [A...\n...\n']; disp(x);", 2, "'"), 'operator.scilab');
+	assert.equal(tokenAt("x = [A...\n... // note\n']; disp(x);", 2, 'disp'), 'predefined.scilab');
 	assert.equal(tokenAt('s = "it\'\'"; disp(s);', 0, "''"), 'string.escape.scilab');
 	assert.equal(tokenAt('s = \'say ""\'; disp(s);', 0, '""'), 'string.escape.scilab');
 });
