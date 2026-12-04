@@ -377,5 +377,130 @@ testTokenization('ocaml', [
 				{ startIndex: 19, type: 'delimiter.square.ocaml' }
 			]
 		}
+	],
+	// Character literals inside comments: '"' does not open a string
+	[
+		{
+			line: `(* '"' *) x`,
+			tokens: [
+				{ startIndex: 0, type: 'comment.ocaml' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'identifier.ocaml' }
+			]
+		}
+	],
+	// Apostrophes in comment prose are not character literals
+	[
+		{
+			line: "(* don't 'a' *) x",
+			tokens: [
+				{ startIndex: 0, type: 'comment.ocaml' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'identifier.ocaml' }
+			]
+		}
+	],
+	// Strings inside comments can span lines
+	[
+		{
+			line: '(* "a string',
+			tokens: [{ startIndex: 0, type: 'comment.ocaml' }]
+		},
+		{
+			line: 'with *) inside" *) x',
+			tokens: [
+				{ startIndex: 0, type: 'comment.ocaml' },
+				{ startIndex: 18, type: '' },
+				{ startIndex: 19, type: 'identifier.ocaml' }
+			]
+		}
+	],
+	// Quoted strings inside comments
+	[
+		{
+			line: '(* {|*)|} *) x',
+			tokens: [
+				{ startIndex: 0, type: 'comment.ocaml' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'identifier.ocaml' }
+			]
+		}
+	],
+	// Literals inside doc comments keep the doc comment token
+	[
+		{
+			line: '(** "*)" {id|x|id} *) x',
+			tokens: [
+				{ startIndex: 0, type: 'comment.doc.ocaml' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'identifier.ocaml' }
+			]
+		}
+	],
+	// Quoted extensions
+	[
+		{
+			line: "{%sql|it's (* not a comment|}",
+			tokens: [{ startIndex: 0, type: 'string.ocaml' }]
+		},
+		{
+			line: '{%%ext id|x|}y|id} z',
+			tokens: [
+				{ startIndex: 0, type: 'string.ocaml' },
+				{ startIndex: 18, type: '' },
+				{ startIndex: 19, type: 'identifier.ocaml' }
+			]
+		}
+	],
+	// Attributes with a space or a capitalized name, and extension nodes
+	[
+		{
+			line: '[@ inline] [@Foo] [%ext x]',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.square.ocaml' },
+				{ startIndex: 1, type: 'annotation.ocaml' },
+				{ startIndex: 2, type: '' },
+				{ startIndex: 3, type: 'annotation.ocaml' },
+				{ startIndex: 9, type: 'delimiter.square.ocaml' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'delimiter.square.ocaml' },
+				{ startIndex: 12, type: 'annotation.ocaml' },
+				{ startIndex: 16, type: 'delimiter.square.ocaml' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'delimiter.square.ocaml' },
+				{ startIndex: 19, type: 'annotation.ocaml' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'identifier.ocaml' },
+				{ startIndex: 25, type: 'delimiter.square.ocaml' }
+			]
+		}
+	],
+	// Form feed is whitespace; `or` is an operator; `effect` is a keyword
+	[
+		{
+			line: 'a\for effect',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.ocaml' },
+				{ startIndex: 1, type: '' },
+				{ startIndex: 2, type: 'operator.ocaml' },
+				{ startIndex: 4, type: '' },
+				{ startIndex: 5, type: 'keyword.ocaml' }
+			]
+		}
+	],
+	// Octal and binary literals, and an invalid escape
+	[
+		{
+			line: '0o17l 0b1010 "\\q"',
+			tokens: [
+				{ startIndex: 0, type: 'number.octal.ocaml' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'number.binary.ocaml' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'string.ocaml' },
+				{ startIndex: 14, type: 'string.escape.invalid.ocaml' },
+				{ startIndex: 16, type: 'string.ocaml' }
+			]
+		}
 	]
 ]);

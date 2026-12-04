@@ -35,6 +35,48 @@ export const conf: languages.LanguageConfiguration = {
 	}
 };
 
+type Rules = languages.IMonarchLanguageRule[];
+
+// {id| ... |id}, where id may be empty. The state argument ($S2) holds the id.
+function quotedStringRules(token: string): Rules {
+	return [
+		[/[^|]+/, token],
+		[
+			/\|([a-z_]*)\}/,
+			{
+				cases: {
+					'$1==$S2': { token, next: '@pop' },
+					'@default': token
+				}
+			}
+		],
+		[/\|/, token]
+	];
+}
+
+// Comments nest, and like the OCaml lexer we skip character, string and quoted
+// string literals inside them, so a "*)" inside one of those does not end the
+// comment. Every token in the comment, literals included, is `token`.
+function commentStates(name: string, token: string): Record<string, Rules> {
+	return {
+		[name]: [
+			[/[^(*"'{]+/, token],
+			[/\(\*/, token, '@push'],
+			[/\*\)/, token, '@pop'],
+			[/'(?:[^\\']|@escapes)'/, token],
+			[/"/, token, `@${name}String`],
+			[/\{(?:%%?@attrName\s*)?([a-z_]*)\|/, token, `@${name}QuotedString.$1`],
+			[/./, token]
+		],
+		[`${name}String`]: [
+			[/[^\\"]+/, token],
+			[/\\.?/, token],
+			[/"/, token, '@pop']
+		],
+		[`${name}QuotedString`]: quotedStringRules(token)
+	};
+}
+
 export const language = <languages.IMonarchLanguage>{
 	defaultToken: 'invalid',
 	tokenPostfix: '.ocaml',
@@ -82,7 +124,6 @@ export const language = <languages.IMonarchLanguage>{
 		'object',
 		'of',
 		'open',
-		'or',
 		'private',
 		'rec',
 		'sig',
@@ -97,6 +138,7 @@ export const language = <languages.IMonarchLanguage>{
 		'when',
 		'while',
 		'with',
+		// not lexer keywords, but built-in location values that read like them
 		'__FILE__',
 		'__FUNCTION__',
 		'__LINE__',
@@ -109,7 +151,7 @@ export const language = <languages.IMonarchLanguage>{
 	],
 
 	// keywords that are infix operators
-	operatorKeywords: ['asr', 'land', 'lor', 'lsl', 'lsr', 'lxor', 'mod'],
+	operatorKeywords: ['asr', 'land', 'lor', 'lsl', 'lsr', 'lxor', 'mod', 'or'],
 
 	symbols: /[!#$%&*+\-.\/:<=>?@^|~]+/,
 	delimiters: ['.', '..', ':'],
@@ -120,6 +162,9 @@ export const language = <languages.IMonarchLanguage>{
 	decimal: /\d[\d_]*/,
 	hex: /0[xX][\da-fA-F][\da-fA-F_]*/,
 	intSuffix: /[lLn]?/,
+
+	// attribute and extension names, e.g. deriving, ppx_lwt.lwt
+	attrName: /[A-Za-z_][\w'.]*/,
 
 	tokenizer: {
 		root: [
@@ -153,10 +198,11 @@ export const language = <languages.IMonarchLanguage>{
 
 			// strings
 			[/"/, 'string', '@string'],
-			[/\{([a-z_]*)\|/, 'string', '@quotedString.$1'],
+			// quoted strings {id|...|id} and quoted extensions {%ext|...|}, {%%ext id|...|id}
+			[/\{(?:%%?@attrName\s*)?([a-z_]*)\|/, 'string', '@quotedString.$1'],
 
 			// attributes and extension nodes: [@attr], [@@attr], [@@@attr], [%ext], [%%ext]
-			[/(\[)(@{1,3}|%{1,2})([a-z_][\w'.]*)/, ['@brackets', 'annotation', 'annotation']],
+			[/(\[)(@{1,3}|%{1,2})(\s*)(@attrName)/, ['@brackets', 'annotation', '', 'annotation']],
 
 			// brackets ([| and |] before the single-character ones and operators)
 			[/\[\||\|\]/, '@brackets'],
@@ -176,28 +222,14 @@ export const language = <languages.IMonarchLanguage>{
 		],
 
 		whitespace: [
-			[/[ \t\r\n]+/, ''],
+			[/[ \t\r\n\f]+/, ''],
 			// (** is a doc comment, but (**) and (*** are not
 			[/\(\*\*(?![*)])/, 'comment.doc', '@docComment'],
 			[/\(\*/, 'comment', '@comment']
 		],
 
-		comment: [
-			[/[^(*"]+/, 'comment'],
-			[/\(\*/, 'comment', '@push'],
-			[/\*\)/, 'comment', '@pop'],
-			// the OCaml lexer reads string literals inside comments, so "*)" does not end one
-			[/"(?:[^"\\]|\\.)*"/, 'comment'],
-			[/[(*"]/, 'comment']
-		],
-
-		docComment: [
-			[/[^(*"]+/, 'comment.doc'],
-			[/\(\*/, 'comment.doc', '@push'],
-			[/\*\)/, 'comment.doc', '@pop'],
-			[/"(?:[^"\\]|\\.)*"/, 'comment.doc'],
-			[/[(*"]/, 'comment.doc']
-		],
+		...commentStates('comment', 'comment'),
+		...commentStates('docComment', 'comment.doc'),
 
 		numbers: [
 			// a float needs a fractional part, an exponent, or both
@@ -218,19 +250,6 @@ export const language = <languages.IMonarchLanguage>{
 			[/"/, 'string', '@pop']
 		],
 
-		// {id| ... |id}, where id may be empty
-		quotedString: [
-			[/[^|]+/, 'string'],
-			[
-				/\|([a-z_]*)\}/,
-				{
-					cases: {
-						'$1==$S2': { token: 'string', next: '@pop' },
-						'@default': 'string'
-					}
-				}
-			],
-			[/\|/, 'string']
-		]
+		quotedString: quotedStringRules('string')
 	}
 };
