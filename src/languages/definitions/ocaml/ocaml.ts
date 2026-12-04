@@ -13,26 +13,24 @@ export const conf: languages.LanguageConfiguration = {
 		['{', '}'],
 		['[', ']'],
 		['(', ')'],
-		['{|', '|}'],
-		['[|', '|]'],
+		['[|', '|]']
 	],
 	autoClosingPairs: [
 		{ open: '{', close: '}' },
 		{ open: '[', close: ']' },
 		{ open: '(', close: ')' },
-		{ open: '"', close: '"', notIn: ['string'] }
+		{ open: '"', close: '"', notIn: ['string', 'comment'] }
 	],
 	surroundingPairs: [
 		{ open: '{', close: '}' },
 		{ open: '[', close: ']' },
 		{ open: '(', close: ')' },
-		{ open: '"', close: '"' },
-		{ open: "'", close: "'" }
+		{ open: '"', close: '"' }
 	],
 	folding: {
 		markers: {
-			start: new RegExp('^\\s*//\\s*#region\\b|^\\s*\\(\\*\\s*#region(.*)\\*\\)'),
-			end: new RegExp('^\\s*//\\s*#endregion\\b|^\\s*\\(\\*\\s*#endregion\\s*\\*\\)')
+			start: new RegExp('^\\s*\\(\\*\\s*#region\\b'),
+			end: new RegExp('^\\s*\\(\\*\\s*#endregion\\b')
 		}
 	}
 };
@@ -40,6 +38,13 @@ export const conf: languages.LanguageConfiguration = {
 export const language = <languages.IMonarchLanguage>{
 	defaultToken: 'invalid',
 	tokenPostfix: '.ocaml',
+
+	brackets: [
+		{ open: '{', close: '}', token: 'delimiter.curly' },
+		{ open: '[|', close: '|]', token: 'delimiter.square' },
+		{ open: '[', close: ']', token: 'delimiter.square' },
+		{ open: '(', close: ')', token: 'delimiter.parenthesis' }
+	],
 
 	keywords: [
 		'and',
@@ -51,6 +56,7 @@ export const language = <languages.IMonarchLanguage>{
 		'do',
 		'done',
 		'downto',
+		'effect',
 		'else',
 		'end',
 		'exception',
@@ -76,7 +82,6 @@ export const language = <languages.IMonarchLanguage>{
 		'object',
 		'of',
 		'open',
-		'open!',
 		'or',
 		'private',
 		'rec',
@@ -92,23 +97,6 @@ export const language = <languages.IMonarchLanguage>{
 		'when',
 		'while',
 		'with',
-	],
-	operatorKeywords: [
-		'mod',
-		'land',
-		'lor',
-		'lxor',
-		'lsl',
-		'lsr',
-		'asr',
-	],
-	bracketOpenKeywords: [
-		'begin',
-		'object',
-		'sig',
-		'struct'
-	],
-	debuggingConsts: [
 		'__FILE__',
 		'__FUNCTION__',
 		'__LINE__',
@@ -117,121 +105,127 @@ export const language = <languages.IMonarchLanguage>{
 		'__LOC_OF__',
 		'__MODULE__',
 		'__POS__',
-		'__POS_OF__',
+		'__POS_OF__'
 	],
 
-	coreOperatorChar: /[$&*+\-\/=>@\^|]/,
-	operatorChar: /((@coreOperatorChar)|[~!?%<:\.])/,
-	infixSym: /(((@coreOperatorChar)|[%<])(@operatorChar)*|#(@operatorChar)+)/,
-	infixOp: /(!=|<|>|\|\||&&|:=|(@infixSym))/,
-	prefixSym: /(!(@operatorChar)*|[?~](@operatorChar)+)/,
-	operator: /((@prefixSym)|(@infixOp))/,
+	// keywords that are infix operators
+	operatorKeywords: ['asr', 'land', 'lor', 'lsl', 'lsr', 'lxor', 'mod'],
 
-	escapes: /\\(?:[abfnrtv\\"']|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})/,
+	symbols: /[!#$%&*+\-.\/:<=>?@^|~]+/,
+	delimiters: ['.', '..', ':'],
 
-	coreDec: /[\d][\d_]*/,
-	coreHex: /0[xX][\da-fA-F][\da-fA-F_]*/,
-	exponent: /[eE][+-]?(@coreDec)/,
-	hexExponent: /[pP][+-]?(@coreDec)/,
-	integerSuffix: /[lLn]/,
+	// \\ \" \' \n \t \b \r \space \ddd \xhh \o000
+	escapes: /\\(?:[\\"'ntbr ]|\d{3}|x[\da-fA-F]{2}|o[0-3][0-7]{2})/,
 
-	// The main tokenizer for our languages
+	decimal: /\d[\d_]*/,
+	hex: /0[xX][\da-fA-F][\da-fA-F_]*/,
+	intSuffix: /[lLn]?/,
+
 	tokenizer: {
 		root: [
-			// identifiers and keywords
+			// identifiers, keywords and labels (~label, ?label)
 			[
-				/[~?]?[a-z_]\w*/,
+				/[~?]?[a-z_][\w']*/,
 				{
 					cases: {
-						'end': { token: 'keyword.bracket', bracket: '@close' },
-						'@bracketOpenKeywords': { token: 'keyword.bracket', bracket: '@open' },
-						'@operatorKeywords': 'operator',
 						'@keywords': 'keyword',
-						'@debuggingConsts': 'constant',
+						'@operatorKeywords': 'operator',
 						'@default': 'identifier'
 					}
 				}
 			],
-			[/[A-Z]\w*/, 'constructor'],
+
+			// constructors and module names
+			[/[A-Z][\w']*/, 'type.identifier'],
+
+			// polymorphic variants
+			[/`[A-Za-z_][\w']*/, 'type.identifier'],
 
 			{ include: '@whitespace' },
 
-			{ include: '@number' },
+			{ include: '@numbers' },
 
-			[/[:;,.]/, 'delimiter'],
-
-			// strings
-			[/"""/, 'string', '@string."""'],
-			[/"/, 'string', '@string."'],
-			[/{([a-z_]*)\|/, 'string', '@quoted.$1'],
-
-			// characters
-			[/'[^\\']'B?/, 'string'],
+			// characters (before type variables, so 'a' is a char and 'a is a type variable)
+			[/'[^\\']'/, 'string'],
 			[/(')(@escapes)(')/, ['string', 'string.escape', 'string']],
+			[/'[A-Za-z_][\w']*/, 'type'],
 			[/'/, 'string.invalid'],
 
-			// brackets
-			[/(\[\||\|\])/, '@brackets'],
+			// strings
+			[/"/, 'string', '@string'],
+			[/\{([a-z_]*)\|/, 'string', '@quotedString.$1'],
+
+			// attributes and extension nodes: [@attr], [@@attr], [@@@attr], [%ext], [%%ext]
+			[/(\[)(@{1,3}|%{1,2})([a-z_][\w'.]*)/, ['@brackets', 'annotation', 'annotation']],
+
+			// brackets ([| and |] before the single-character ones and operators)
+			[/\[\||\|\]/, '@brackets'],
 			[/[{}()\[\]]/, '@brackets'],
 
-			[/@operator/, 'operator']
-		],
-
-		whitespace: [
-			[/[ \t\r\n]+/, ''],
-			// [/\(\*\*/, 'comment.doc', '@comment'],
-			[/\(\*\*?/, 'comment', '@comment']
-		],
-
-		comment: [
-			[/[^\(\)*]+/, 'comment'],
-			[/\(\*/, 'comment', '@push'],
-			[/\*\)/, 'comment', '@pop'],
-			[/[\(\)*]/, 'comment']
-		],
-
-		number: [
-			// for float, fractional part and exponent part can be omitted but not both
-			[/-?(@coreHex)((\.[\da-fA-F_]*)(@hexExponent)?|(@hexExponent))/, 'number.float'],
-			[/-?(@coreHex)(@integerSuffix)?/, 'number.hex'],
-			[/-?0[oO][0-7][0-7_]*(@integerSuffix)?/, 'number.octal'],
-			[/-?0[bB][01][01_]*(@integerSuffix)?/, 'number.binary'],
-			[/-?(@coreDec)((\.[\d_]*)(@exponent)?|(@exponent))/, 'number.float'],
-			[/-?(@coreDec)(@integerSuffix)?/, 'number'],
-		],
-
-		string: [
+			// delimiters and operators
+			[/[;,]/, 'delimiter'],
 			[
-				/\|([a-z_]*)}/,
+				/@symbols/,
 				{
 					cases: {
-						'$S2==quoted-$1': { token: 'string', next: '@pop' },
-						'@default': 'string'
-					}
-				}
-			],
-			[/[^\\"]+/, 'string'],
-			[/\\$/, 'string'], // newline sequence
-			[/\\u{\w+}/, 'string.escape'],
-			[/@escapes/, 'string.escape'],
-			[/\\./, 'string.escape.invalid'],
-			[
-				/("""|")/,
-				{
-					cases: {
-						'$#==$S2': { token: 'string', next: '@pop' },
-						'@default': 'string'
+						'@delimiters': 'delimiter',
+						'@default': 'operator'
 					}
 				}
 			]
 		],
-		quoted: [
+
+		whitespace: [
+			[/[ \t\r\n]+/, ''],
+			// (** is a doc comment, but (**) and (*** are not
+			[/\(\*\*(?![*)])/, 'comment.doc', '@docComment'],
+			[/\(\*/, 'comment', '@comment']
+		],
+
+		comment: [
+			[/[^(*"]+/, 'comment'],
+			[/\(\*/, 'comment', '@push'],
+			[/\*\)/, 'comment', '@pop'],
+			// the OCaml lexer reads string literals inside comments, so "*)" does not end one
+			[/"(?:[^"\\]|\\.)*"/, 'comment'],
+			[/[(*"]/, 'comment']
+		],
+
+		docComment: [
+			[/[^(*"]+/, 'comment.doc'],
+			[/\(\*/, 'comment.doc', '@push'],
+			[/\*\)/, 'comment.doc', '@pop'],
+			[/"(?:[^"\\]|\\.)*"/, 'comment.doc'],
+			[/[(*"]/, 'comment.doc']
+		],
+
+		numbers: [
+			// a float needs a fractional part, an exponent, or both
+			[/@hex(\.[\da-fA-F_]*([pP][+\-]?@decimal)?|[pP][+\-]?@decimal)/, 'number.float'],
+			[/@hex@intSuffix/, 'number.hex'],
+			[/0[oO][0-7][0-7_]*@intSuffix/, 'number.octal'],
+			[/0[bB][01][01_]*@intSuffix/, 'number.binary'],
+			[/@decimal(\.[\d_]*([eE][+\-]?@decimal)?|[eE][+\-]?@decimal)/, 'number.float'],
+			[/@decimal@intSuffix/, 'number']
+		],
+
+		string: [
+			[/[^\\"]+/, 'string'],
+			[/\\$/, 'string.escape'], // line continuation
+			[/@escapes/, 'string.escape'],
+			[/\\u\{[\da-fA-F]{1,6}\}/, 'string.escape'],
+			[/\\./, 'string.escape.invalid'],
+			[/"/, 'string', '@pop']
+		],
+
+		// {id| ... |id}, where id may be empty
+		quotedString: [
 			[/[^|]+/, 'string'],
 			[
-				/\|([a-z_]*)}/,
+				/\|([a-z_]*)\}/,
 				{
 					cases: {
-						'$S2==$1': { token: 'string', next: '@pop' },
+						'$1==$S2': { token: 'string', next: '@pop' },
 						'@default': 'string'
 					}
 				}
