@@ -1,0 +1,36 @@
+(* Compute Fibonacci numbers in parallel using OCaml 5 domains. *)
+
+let num_domains = 2
+let n = 20
+
+(** Naive exponential implementation. *)
+let rec fib n =
+  if n < 2 then 1
+  else fib (n - 1) + fib (n - 2)
+
+(** Split the work across [d] domains. *)
+let rec fib_par n d =
+  if d <= 1 then fib n
+  else
+    let b = Domain.spawn (fun () -> fib_par (n - 2) (d - 1)) in
+    let a = fib_par (n - 1) (d - 1) in
+    a + Domain.join b
+
+(* A much faster, single-threaded version *)
+let fib_fast n =
+  let rec go m n' i = if i < 1 then m else go n' (n' + m) (i - 1) in
+  go 0 1 n
+
+type 'a verdict = Agree of 'a | Mismatch of string
+
+let check ~expected actual =
+  match actual with
+  | x when x = expected -> Agree x
+  | x -> Mismatch (Printf.sprintf "expected %d, got %d" expected x)
+
+let () =
+  let res = fib_par n num_domains in
+  Printf.printf "fib(%d) = %d\n" n res;
+  match check ~expected:res (fib_fast (n + 1)) with
+  | Agree _ -> print_endline "fast version agrees"
+  | Mismatch msg -> prerr_endline msg
