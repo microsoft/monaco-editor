@@ -13,7 +13,7 @@
 		"css-loader": "^5.2.7",
 		"electron": "^39.8.10",
 		"file-loader": "^6.2.0",
-		"glob": "^7.2.0",
+		"glob": "^14.0.6",
 		"html-webpack-plugin": "^5.5.0",
 		"monaco-editor": "^0.53.0-dev-20250905",
 		"monaco-editor-webpack-plugin": "^7.0.1",
