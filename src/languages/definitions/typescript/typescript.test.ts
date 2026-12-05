@@ -969,5 +969,131 @@ testTokenization('typescript', [
 				{ startIndex: 15, type: 'comment.ts' }
 			]
 		}
+	],
+	// `get` and `set` are contextual keywords, they are only keywords when
+	// they introduce an accessor definition.
+	[
+		{
+			line: 'import get from \'lodash/get\';',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'identifier.ts' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'keyword.ts' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'string.ts' },
+				{ startIndex: 28, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'const id = get(param1, param2);',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.ts' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'delimiter.ts' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'identifier.ts' },
+				{ startIndex: 14, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 15, type: 'identifier.ts' },
+				{ startIndex: 21, type: 'delimiter.ts' },
+				{ startIndex: 22, type: '' },
+				{ startIndex: 23, type: 'identifier.ts' },
+				{ startIndex: 29, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 30, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get value() { return 1; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.ts' },
+				{ startIndex: 9, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'delimiter.bracket.ts' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'keyword.ts' },
+				{ startIndex: 20, type: '' },
+				{ startIndex: 21, type: 'number.ts' },
+				{ startIndex: 22, type: 'delimiter.ts' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'set value(v) { this._v = v; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.ts' },
+				{ startIndex: 9, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 10, type: 'identifier.ts' },
+				{ startIndex: 11, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'delimiter.bracket.ts' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'keyword.ts' },
+				{ startIndex: 19, type: 'delimiter.ts' },
+				{ startIndex: 20, type: 'identifier.ts' },
+				{ startIndex: 22, type: '' },
+				{ startIndex: 23, type: 'delimiter.ts' },
+				{ startIndex: 24, type: '' },
+				{ startIndex: 25, type: 'identifier.ts' },
+				{ startIndex: 26, type: 'delimiter.ts' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'type T = { get foo(): string };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 4, type: '' },
+				{ startIndex: 5, type: 'type.identifier.ts' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'delimiter.ts' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'delimiter.bracket.ts' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'keyword.ts' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'identifier.ts' },
+				{ startIndex: 18, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 20, type: 'delimiter.ts' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'keyword.ts' },
+				{ startIndex: 28, type: '' },
+				{ startIndex: 29, type: 'delimiter.bracket.ts' },
+				{ startIndex: 30, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'obj.get();',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.ts' },
+				{ startIndex: 3, type: 'delimiter.ts' },
+				{ startIndex: 4, type: 'identifier.ts' },
+				{ startIndex: 7, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 9, type: 'delimiter.ts' }
+			]
+		}
 	]
 ]);
