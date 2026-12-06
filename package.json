@@ -81,7 +81,7 @@
 		"rollup-plugin-esbuild": "^6.2.1",
 		"rollup-plugin-keep-css-imports": "^1.0.0",
 		"style-loader": "^3.3.1",
-		"terser": "^5.14.2",
+		"terser": "^5.51.4",
 		"ts-node": "^10.6.0",
 		"tsx": "^4.21.0",
 		"typescript": "^5.9.3",
