@@ -156,7 +156,8 @@ export const language = <languages.IMonarchLanguage>{
 
 	// we include these common regular expressions
 	symbols: /[=><!~?:&|+\-*\/\^%]+/,
-	escapes: /\\(?:[abfnrtv\\"']|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})/,
+	escapes:
+		/\\(?:[abfnrtv\\"'$]|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|u\{[0-9A-Fa-f]{1,6}\}|U[0-9A-Fa-f]{8})/,
 	digits: /\d+(_+\d+)*/,
 	octaldigits: /[0-7]+(_+[0-7]+)*/,
 	binarydigits: /[0-1]+(_+[0-1]+)*/,
@@ -286,8 +287,8 @@ export const language = <languages.IMonarchLanguage>{
 		],
 
 		string_double: [
+			[/\$\{/, { token: 'delimiter.bracket', next: '@bracketCounting' }],
 			[/[^\\"\$]+/, 'string'],
-			[/[^\\"]+/, 'string'],
 			[/@escapes/, 'string.escape'],
 			[/\\./, 'string.escape.invalid'],
 			[/"/, 'string', '@pop'],
@@ -295,11 +296,18 @@ export const language = <languages.IMonarchLanguage>{
 		],
 
 		string_single: [
+			[/\$\{/, { token: 'delimiter.bracket', next: '@bracketCounting' }],
 			[/[^\\'\$]+/, 'string'],
 			[/@escapes/, 'string.escape'],
 			[/\\./, 'string.escape.invalid'],
 			[/'/, 'string', '@pop'],
 			[/\$\w+/, 'identifier']
+		],
+
+		bracketCounting: [
+			[/\{/, 'delimiter.bracket', '@bracketCounting'],
+			[/\}/, 'delimiter.bracket', '@pop'],
+			{ include: 'common' }
 		]
 	}
 };
