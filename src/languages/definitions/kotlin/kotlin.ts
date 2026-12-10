@@ -261,12 +261,11 @@ export const language = <languages.IMonarchLanguage>{
 			[/"/, 'string', '@pop']
 		],
 
+		// raw strings have no escapes, and any quotes directly before the closing """ are content
 		multistring: [
-			[/[^\\"]+/, 'string'],
-			[/@escapes/, 'string.escape'],
-			[/\\./, 'string.escape.invalid'],
-			[/"""/, 'string', '@pop'],
-			[/./, 'string']
+			[/[^"]+/, 'string'],
+			[/"{3,}/, 'string', '@pop'],
+			[/"/, 'string']
 		]
 	}
 };
