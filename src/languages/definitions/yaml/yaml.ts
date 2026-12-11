@@ -117,7 +117,7 @@ export const language = <languages.IMonarchLanguage>{
 			[/:(?= )/, 'operators'],
 
 			// Flow Mapping Key:Value key
-			[/(?:".*?"|'.*?'|[^,\{\[]+?)(?=: )/, 'type'],
+			[/(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|(?!["'])[^,\{\[]+?)(?=: )/, 'type'],
 
 			// Start Flow Style
 			{ include: '@flowCollections' },
