@@ -57,6 +57,26 @@ testTokenization('cpp', [
 
 	[
 		{
+			line: '// continued comment \\',
+			tokens: [{ startIndex: 0, type: 'comment.cpp' }]
+		},
+		{
+			line: '',
+			tokens: []
+		},
+		{
+			line: 'int value;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 9, type: 'delimiter.cpp' }
+			]
+		}
+	],
+
+	[
+		{
 			line: '//sticky comment',
 			tokens: [{ startIndex: 0, type: 'comment.cpp' }]
 		}
