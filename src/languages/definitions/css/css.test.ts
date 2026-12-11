@@ -587,5 +587,32 @@ testTokenization('css', [
 				{ startIndex: 38, type: 'delimiter.css' }
 			]
 		}
+	],
+
+	// Property value on the lines following a colon at the end of the line
+	[
+		{
+			line: '#abc {',
+			tokens: [
+				{ startIndex: 0, type: 'tag.css' },
+				{ startIndex: 4, type: '' },
+				{ startIndex: 5, type: 'delimiter.bracket.css' }
+			]
+		},
+		{
+			line: 'grid-template-areas:',
+			tokens: [{ startIndex: 0, type: 'attribute.name.css' }]
+		},
+		{
+			line: '"abc"',
+			tokens: [{ startIndex: 0, type: 'string.css' }]
+		},
+		{
+			line: '"hi";',
+			tokens: [
+				{ startIndex: 0, type: 'string.css' },
+				{ startIndex: 4, type: 'delimiter.css' }
+			]
+		}
 	]
 ]);
