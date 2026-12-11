@@ -56,6 +56,7 @@ export const language = <languages.IMonarchLanguage>{
 	alphanumerics: /[A-Za-z0-9]/,
 	simpleRefNameWithoutBq: /(?:@alphanumerics[-_+:.]*@alphanumerics)+|(?:@alphanumerics+)/,
 	simpleRefName: /(?:`@phrase`|@simpleRefNameWithoutBq)/,
+	directiveName: /@alphanumerics+(?:[-_+:.]@alphanumerics+)*/,
 	phrase: /@simpleRefNameWithoutBq(?:\s@simpleRefNameWithoutBq)*/,
 	citationName: /[A-Za-z][A-Za-z0-9-_.]*/,
 	blockLiteralStart: /(?:[!"#$%&'()*+,-./:;<=>?@\[\]^_`{|}~]|[\s])/,
@@ -73,6 +74,12 @@ export const language = <languages.IMonarchLanguage>{
 			//bullet-lists
 			[/^\s*([\*\-+‣•]|[a-zA-Z0-9]+\.|\([a-zA-Z0-9]+\)|[a-zA-Z0-9]+\))\s/, 'keyword'],
 
+			// Match directives before literal blocks so an argumentless directive can end in ::.
+			[
+				/^([ \t]*\.\.[ \t]+)(@directiveName)(::(?:[ \t]+.*)?)$/,
+				[{ token: '', next: 'subsequentLines' }, 'keyword', '']
+			],
+
 			//literal-blocks
 			[/([ ]::)\s*$/, 'keyword', '@blankLineOfLiteralBlocks'],
 			[/(::)\s*$/, 'keyword', '@blankLineOfLiteralBlocks'],
@@ -88,12 +95,6 @@ export const language = <languages.IMonarchLanguage>{
 			{ include: '@citations' },
 			//footnotes
 			{ include: '@footnotes' },
-			//directives
-			[
-				/^(\.\.\s)(@simpleRefName)(::\s)(.*)$/,
-				[{ token: '', next: 'subsequentLines' }, 'keyword', '', '']
-			],
-
 			//hyperlink-targets
 			[
 				/^(\.\.)(\s+)(_)(@simpleRefName)(:)(\s+)(.*)/,

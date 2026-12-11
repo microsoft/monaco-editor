@@ -8,6 +8,46 @@ import { testTokenization } from '../test/testRunner';
 testTokenization('restructuredtext', [
 	[
 		{
+			line: '.. math::',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 3, type: 'keyword.rst' },
+				{ startIndex: 7, type: '' }
+			]
+		}
+	],
+	[
+		{
+			line: '.. line-block::',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 3, type: 'keyword.rst' },
+				{ startIndex: 13, type: '' }
+			]
+		}
+	],
+	[
+		{
+			line: '.. lineQQQ-block:: aa',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 3, type: 'keyword.rst' },
+				{ startIndex: 16, type: '' }
+			]
+		}
+	],
+	[
+		{
+			line: '    .. Custom.Name::',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 7, type: 'keyword.rst' },
+				{ startIndex: 18, type: '' }
+			]
+		}
+	],
+	[
+		{
 			line: 'some property = Text::ProxyLibrary::ProxyInterfaceTest::DeleteProxyInterface();',
 			tokens: [{ startIndex: 0, type: '' }]
 		}
