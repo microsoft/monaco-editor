@@ -292,6 +292,32 @@ testTokenization('yaml', [
 		}
 	],
 
+	// Colons inside flow mapping values remain part of the quoted scalar.
+	[
+		{
+			line: '{"a: b": "x: y"}',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.bracket.yaml' },
+				{ startIndex: 1, type: 'type.yaml' },
+				{ startIndex: 7, type: 'operators.yaml' },
+				{ startIndex: 8, type: 'white.yaml' },
+				{ startIndex: 9, type: 'string.yaml' },
+				{ startIndex: 15, type: 'delimiter.bracket.yaml' }
+			]
+		},
+		{
+			line: "{foo: 'bar: 7'}",
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.bracket.yaml' },
+				{ startIndex: 1, type: 'type.yaml' },
+				{ startIndex: 4, type: 'operators.yaml' },
+				{ startIndex: 5, type: 'white.yaml' },
+				{ startIndex: 6, type: 'string.yaml' },
+				{ startIndex: 14, type: 'delimiter.bracket.yaml' }
+			]
+		}
+	],
+
 	// Flow Mapping
 	[
 		{
