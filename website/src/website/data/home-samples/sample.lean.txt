@@ -1,0 +1,29 @@
+/-! Binary trees, with a proof that mirroring preserves the size. -/
+
+namespace Sample
+
+/-- A binary tree with values of type `α` at the nodes. -/
+inductive Tree (α : Type u) where
+  | leaf
+  | node (left : Tree α) (value : α) (right : Tree α)
+  deriving Repr
+
+def Tree.size : Tree α → Nat
+  | .leaf => 0
+  | .node l _ r => l.size + 1 + r.size
+
+def Tree.mirror : Tree α → Tree α
+  | .leaf => .leaf
+  | .node l x r => .node r.mirror x l.mirror
+
+@[simp] theorem Tree.size_mirror (t : Tree α) : t.mirror.size = t.size := by
+  induction t with
+  | leaf => rfl
+  | node l x r ihl ihr => simp only [mirror, size, ihl, ihr]; omega
+
+def sampleTree : Tree String := .node .leaf "root" (.node .leaf "child" .leaf)
+
+#eval s!"size = {sampleTree.size}, mirrored = {sampleTree.mirror.size}"
+#check ∀ (n : Nat), n + 0 = n
+
+end Sample
