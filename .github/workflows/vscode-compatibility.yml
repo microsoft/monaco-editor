@@ -31,10 +31,13 @@ jobs:
       EXPECTED_VSCODE_SHA: ${{ inputs.expectedSha || '27117e26759814c0305746858b4ae30e4cd2a088' }}
       EXPECTED_BUILD_MARKER: AIDEEN-VSCODE-TEST-BUILD-001
       VSCODE_REF: ${{ inputs.vscodeRef || 'test-brnach' }}
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
-      npm_config_store_dir: ${{ runner.temp }}/pnpm-store
       HUSKY: '0'
     steps:
+      - name: Configure temporary dependency directories
+        run: |
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/ms-playwright" >> "$GITHUB_ENV"
+          echo "npm_config_store_dir=$RUNNER_TEMP/pnpm-store" >> "$GITHUB_ENV"
+
       - name: Checkout Monaco
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
