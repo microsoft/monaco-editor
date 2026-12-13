@@ -530,8 +530,16 @@ export const language = <languages.IMonarchLanguage>{
 			['', '', '@pop'] // just a $ is interpreted as a $
 		],
 
-		// any code
-		interpolated_compound: [[/\)/, '', '@pop'], { include: '@root' }],
+		// Only the outermost closing parenthesis ends the interpolation.
+		interpolated_compound: [[/\)/, '', '@pop'], { include: '@interpolated_paren' }],
+
+		interpolated_paren: [
+			// Preserve the symbol rule from root when a call starts with a symbol, e.g. f(:x).
+			[/(\()(\s*:@ident[!?]?)/, ['', { token: 'metatag', next: '@interpolated_paren' }]],
+			[/\(/, '@brackets', '@interpolated_paren'],
+			[/\)/, '@brackets', '@pop'],
+			{ include: '@root' }
+		],
 
 		// whitespace & comments
 		whitespace: [
