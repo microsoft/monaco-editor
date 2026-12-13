@@ -1,0 +1,129 @@
+# Copyright (c) Microsoft Corporation. All rights reserved.
+# Licensed under the MIT License. See License.txt in the project root for license information.
+
+name: VS Code Fork Compatibility
+run-name: Test VS Code ${{ inputs.vscodeRef || 'test-brnach' }}
+
+on:
+  push:
+    branches:
+      - compatibility/test-brnach
+  workflow_dispatch:
+    inputs:
+      vscodeRef:
+        description: Branch, tag, or commit in aideenfay/vscode
+        required: true
+        default: test-brnach
+      expectedSha:
+        description: Exact VS Code commit expected at that ref
+        required: true
+        default: 27117e26759814c0305746858b4ae30e4cd2a088
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    name: Build and test the fork's Monaco packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      EXPECTED_VSCODE_SHA: ${{ inputs.expectedSha || '27117e26759814c0305746858b4ae30e4cd2a088' }}
+      EXPECTED_BUILD_MARKER: AIDEEN-VSCODE-TEST-BUILD-001
+      VSCODE_REF: ${{ inputs.vscodeRef || 'test-brnach' }}
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+      npm_config_store_dir: ${{ runner.temp }}/pnpm-store
+      HUSKY: '0'
+    steps:
+      - name: Checkout Monaco
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout VS Code fork
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: aideenfay/vscode
+          ref: ${{ env.VSCODE_REF }}
+          path: dependencies/vscode
+          persist-credentials: false
+          lfs: true
+
+      - name: Checkout VS Code translations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: microsoft/vscode-loc
+          ref: main
+          path: dependencies/vscode-loc
+          persist-credentials: false
+
+      - name: Set up Monaco's Node version
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify and record checked-out source
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+          const commit = cwd => execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim();
+          const vscodeCommit = commit('dependencies/vscode');
+          assert.match(process.env.EXPECTED_VSCODE_SHA, /^[0-9a-f]{40}$/);
+          assert.equal(vscodeCommit, process.env.EXPECTED_VSCODE_SHA);
+          const markerPath = 'dependencies/vscode/BUILD_MARKER.txt';
+          const source = {
+            repository: 'aideenfay/vscode',
+            requestedRef: process.env.VSCODE_REF,
+            vscodeCommit,
+            monacoCommit: commit('.'),
+            translationsCommit: commit('dependencies/vscode-loc'),
+            marker: fs.existsSync(markerPath) ? fs.readFileSync(markerPath, 'utf8').trim() : null
+          };
+          const json = JSON.stringify(source, null, 2);
+          fs.mkdirSync('compatibility-artifacts', { recursive: true });
+          fs.writeFileSync('compatibility-artifacts/source.json', json + '\n');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## Checked-out source\n\n```json\n' + json + '\n```\n');
+          console.log(json);
+          NODE
+
+      - name: Install Monaco dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: npm ci
+
+      - name: Install build and browser prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libkrb5-dev
+          npx --no-install playwright install --with-deps
+
+      - name: Set up VS Code's Node version
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: dependencies/vscode/.nvmrc
+
+      - name: Build and test Monaco Editor Core from the fork
+        run: npx --no-install ts-node scripts/ci/test-vscode-compatibility.ts core
+
+      - name: Restore Monaco's Node version
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Build and test Monaco Editor against the local core package
+        run: npx --no-install ts-node scripts/ci/test-vscode-compatibility.ts editor
+
+      - name: Upload source evidence, packages, and test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vscode-compatibility-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          path: |
+            compatibility-artifacts/
+            out/monaco-editor/
+            playwright-report/
+            test-results/

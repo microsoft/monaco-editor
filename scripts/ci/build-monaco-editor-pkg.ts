@@ -45,7 +45,10 @@ async function prepareMonacoEditorReleaseStableOrNightly() {
 	// npm package is now in ./out/monaco-editor, ready to be published
 }
 
-async function prepareMonacoEditorRelease(monacoEditorCoreVersion: string) {
+export async function prepareMonacoEditorRelease(
+	monacoEditorCoreVersion: string,
+	localCoreTarball?: string
+) {
 	await group('npm ci', async () => {
 		await run('npm ci', { cwd: resolve(rootPath, 'webpack-plugin') });
 	});
@@ -55,7 +58,9 @@ async function prepareMonacoEditorRelease(monacoEditorCoreVersion: string) {
 			await readFile(monacoEditorPackageJsonPath, { encoding: 'utf-8' })
 		) as PackageJson;
 		packageJson.version = monacoEditorCoreVersion;
-		packageJson.devDependencies['monaco-editor-core'] = monacoEditorCoreVersion;
+		packageJson.devDependencies['monaco-editor-core'] = localCoreTarball
+			? `file:${resolve(localCoreTarball)}`
+			: monacoEditorCoreVersion;
 		await writeJsonFile(monacoEditorPackageJsonPath, packageJson);
 	});
 
@@ -125,4 +130,6 @@ function objectMergeThrowIfSet(
 	}
 }
 
-prepareMonacoEditorReleaseStableOrNightly();
+if (require.main === module) {
+	prepareMonacoEditorReleaseStableOrNightly();
+}
