@@ -341,5 +341,79 @@ testTokenization('shell', [
 				{ startIndex: 5, type: 'variable.shell' }
 			]
 		}
+	],
+
+	// Nested parameter expansion, command substitution, and quoted strings (issue #5651)
+	[
+		{
+			line: 'export OUT=${OUT:-"${BASE_DIR}/out"}',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.shell' },
+				{ startIndex: 6, type: 'white.shell' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 10, type: 'delimiter.shell' },
+				{ startIndex: 11, type: 'variable.shell' },
+				{ startIndex: 16, type: 'delimiter.shell' },
+				{ startIndex: 18, type: 'variable.shell' },
+				{ startIndex: 25, type: 'delimiter.shell' },
+				{ startIndex: 26, type: 'variable.shell' }
+			]
+		},
+		{
+			line: 'export CUDA_HOME=/usr/local/cuda',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.shell' },
+				{ startIndex: 6, type: 'white.shell' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 16, type: 'delimiter.shell' },
+				{ startIndex: 18, type: '' },
+				{ startIndex: 21, type: 'delimiter.shell' },
+				{ startIndex: 22, type: '' },
+				{ startIndex: 27, type: 'delimiter.shell' },
+				{ startIndex: 28, type: '' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'DIR=$(cd "$(dirname "$0")" && pwd)',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 3, type: 'delimiter.shell' },
+				{ startIndex: 4, type: 'variable.shell' }
+			]
+		},
+		{
+			line: 'unset TOOL_PATH',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.shell' },
+				{ startIndex: 5, type: 'white.shell' },
+				{ startIndex: 6, type: '' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'A="$(python -c \'print("ok")\')/x"',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 1, type: 'delimiter.shell' },
+				{ startIndex: 2, type: 'string.shell' },
+				{ startIndex: 3, type: 'variable.shell' },
+				{ startIndex: 12, type: 'delimiter.shell' },
+				{ startIndex: 13, type: 'variable.shell' },
+				{ startIndex: 29, type: 'string.shell' }
+			]
+		},
+		{
+			line: 'echo done',
+			tokens: [
+				{ startIndex: 0, type: 'type.identifier.shell' },
+				{ startIndex: 4, type: 'white.shell' },
+				{ startIndex: 5, type: 'keyword.shell' }
+			]
+		}
 	]
 ]);
