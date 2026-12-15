@@ -7,7 +7,7 @@ import { registerLanguage } from '../_.contribution';
 
 registerLanguage({
 	id: 'fsharp',
-	extensions: ['.fs', '.fsi', '.ml', '.mli', '.fsx', '.fsscript'],
+	extensions: ['.fs', '.fsi', '.fsx', '.fsscript'],
 	aliases: ['F#', 'FSharp', 'fsharp'],
 	loader: () => import('./fsharp')
 });
