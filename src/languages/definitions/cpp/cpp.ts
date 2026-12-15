@@ -383,6 +383,7 @@ export const language = <languages.IMonarchLanguage>{
 
 		//For use with continuous line comments
 		linecomment: [
+			[/^$/, '', '@pop'],
 			[/.*[^\\]$/, 'comment', '@pop'],
 			[/[^]+/, 'comment']
 		],
