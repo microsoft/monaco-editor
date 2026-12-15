@@ -70,6 +70,30 @@ test.describe('Monaco Editor Smoke Tests', () => {
 		}
 	});
 
+	test('JSON diagnostics survive an unrelated message before worker creation data', async ({
+		page
+	}) => {
+		const injected = await page.evaluateHandle(() => {
+			const state = { sent: false };
+			const postMessage = Worker.prototype.postMessage;
+			Worker.prototype.postMessage = new Proxy(postMessage, {
+				apply(target, worker, args) {
+					if (args[0]?.languageId === 'json' && args[0].languageSettings) {
+						Reflect.apply(target, worker, [{ unrelated: true }]);
+						state.sent = true;
+						Worker.prototype.postMessage = postMessage;
+					}
+					return Reflect.apply(target, worker, args);
+				}
+			});
+			return state;
+		});
+
+		await createEditor(page, '{"key": }', 'json');
+		await page.waitForSelector('.squiggly-error');
+		expect(await injected.jsonValue()).toEqual({ sent: true });
+	});
+
 	test('json smoke test', async ({ page }) => {
 		await createEditor(page, '{}', 'json');
 

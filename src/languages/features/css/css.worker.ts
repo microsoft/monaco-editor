@@ -8,7 +8,10 @@ import { CSSWorker } from './cssWorker';
 
 self.onmessage = () => {
 	// ignore the first message
-	initialize((ctx, createData) => {
-		return new CSSWorker(ctx, createData);
-	});
+	initialize(
+		(ctx, createData) => {
+			return new CSSWorker(ctx, createData);
+		},
+		(data) => typeof data?.languageId === 'string' && data.options != null
+	);
 };

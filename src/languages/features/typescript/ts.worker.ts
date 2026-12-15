@@ -11,9 +11,12 @@ import { libFileMap } from './lib/lib';
 
 self.onmessage = () => {
 	// ignore the first message
-	initialize((ctx: worker.IWorkerContext, createData: ICreateData) => {
-		return create(ctx, createData);
-	});
+	initialize(
+		(ctx: worker.IWorkerContext, createData: ICreateData) => {
+			return create(ctx, createData);
+		},
+		(data) => data?.compilerOptions != null && data.extraLibs != null
+	);
 };
 
 export { TypeScriptWorker, create, initialize, libFileMap, ts };
