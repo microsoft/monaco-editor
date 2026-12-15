@@ -38,20 +38,22 @@ export const conf: languages.LanguageConfiguration = {
 };
 
 // A raw string delimiter may contain dots, but Monarch splits a state name on dots, so `$S2`
-// would see only the first part of `a.b`. Inside attribute arguments we therefore keep one raw
+// would see only the first part of `a.b`. We therefore keep one raw
 // state per number of dots (`raw1` for `a.b`, `raw2` for `a.b.c`, up to the 16 characters a
 // delimiter may have) and rebuild the whole delimiter from its parts when matching the close.
 const maxRawDelimiterDots = 16;
 const rawDelimiterPart = String.raw`([^ ()\\\t.]*)`;
-const attributeRawOpeners: languages.IMonarchLanguageRule[] = [];
-const attributeRawStates: Record<string, languages.IMonarchLanguageRule[]> = {};
+const rawOpeners: languages.IMonarchLanguageRule[] = [
+	[/@encoding?R\"(?:([^ ()\\\t.]*))\(/, { token: 'string.raw.begin', next: '@raw.$1' }]
+];
+const rawStates: Record<string, languages.IMonarchLanguageRule[]> = {};
 for (let dots = 1; dots <= maxRawDelimiterDots; dots++) {
 	const parts = Array.from({ length: dots + 1 }, (_, i) => i + 1);
-	attributeRawOpeners.push([
+	rawOpeners.push([
 		new RegExp(`@encoding?R"${parts.map(() => rawDelimiterPart).join('\\.')}\\(`),
 		{ token: 'string.raw.begin', next: `@raw${dots}.${parts.map((i) => `$${i}`).join('.')}` }
 	]);
-	attributeRawStates[`raw${dots}`] = [
+	rawStates[`raw${dots}`] = [
 		[/[^)]+/, 'string.raw'],
 		[
 			new RegExp(`\\)${parts.map((i) => `$S${i + 1}`).join('\\.')}"`),
@@ -306,7 +308,7 @@ export const language = <languages.IMonarchLanguage>{
 	tokenizer: {
 		root: [
 			// C++ 11 Raw String
-			[/@encoding?R\"(?:([^ ()\\\t]*))\(/, { token: 'string.raw.begin', next: '@raw.$1' }],
+			...rawOpeners,
 
 			// identifiers and keywords
 			[
@@ -430,13 +432,12 @@ export const language = <languages.IMonarchLanguage>{
 			[/./, 'string', '@pop']
 		],
 
-		...attributeRawStates,
+		...rawStates,
 
 		annotation: [
 			{ include: '@whitespace' },
 			// C++ 11 raw string, before the identifier rule so the `R` prefix is not an annotation name
-			...attributeRawOpeners,
-			[/@encoding?R\"(?:([^ ()\\\t.]*))\(/, { token: 'string.raw.begin', next: '@raw.$1' }],
+			...rawOpeners,
 			// numbers, so the digit separators in `1'2'3` do not open a character literal
 			// (a hexadecimal float can also have them after the radix point)
 			[/\d(?:\w|'\w|\.)*/, 'annotation'],

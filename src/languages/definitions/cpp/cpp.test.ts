@@ -828,6 +828,32 @@ testTokenization('cpp', [
 		}
 	],
 
+	[
+		{
+			line: 'R"a.b(x)a")y',
+			tokens: [
+				{ startIndex: 0, type: 'string.raw.begin.cpp' },
+				{ startIndex: 6, type: 'string.raw.cpp' }
+			]
+		},
+		{
+			line: ')a.b";',
+			tokens: [
+				{ startIndex: 0, type: 'string.raw.end.cpp' },
+				{ startIndex: 5, type: 'delimiter.cpp' }
+			]
+		},
+		{
+			line: 'int next;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.int.cpp' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.cpp' },
+				{ startIndex: 8, type: 'delimiter.cpp' }
+			]
+		}
+	],
+
 	// https://github.com/microsoft/monaco-editor/issues/1951
 	[
 		{
