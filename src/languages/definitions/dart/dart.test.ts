@@ -541,6 +541,67 @@ testTokenization('dart', [
 		}
 	],
 
+	// String interpolation
+	[
+		{
+			line: "'a ${b} c'",
+			tokens: [
+				{ startIndex: 0, type: 'string.dart' },
+				{ startIndex: 3, type: 'delimiter.bracket.dart' },
+				{ startIndex: 5, type: 'identifier.dart' },
+				{ startIndex: 6, type: 'delimiter.bracket.dart' },
+				{ startIndex: 7, type: 'string.dart' }
+			]
+		}
+	],
+
+	[
+		{
+			line: '"a ${b} c"',
+			tokens: [
+				{ startIndex: 0, type: 'string.dart' },
+				{ startIndex: 3, type: 'delimiter.bracket.dart' },
+				{ startIndex: 5, type: 'identifier.dart' },
+				{ startIndex: 6, type: 'delimiter.bracket.dart' },
+				{ startIndex: 7, type: 'string.dart' }
+			]
+		}
+	],
+
+	[
+		{
+			line: '"hi $name!"',
+			tokens: [
+				{ startIndex: 0, type: 'string.dart' },
+				{ startIndex: 4, type: 'identifier.dart' },
+				{ startIndex: 9, type: 'string.dart' }
+			]
+		}
+	],
+
+	// Escapes
+	[
+		{
+			line: "'cost: \\$5'",
+			tokens: [
+				{ startIndex: 0, type: 'string.dart' },
+				{ startIndex: 7, type: 'string.escape.dart' },
+				{ startIndex: 9, type: 'string.dart' }
+			]
+		}
+	],
+
+	[
+		{
+			line: "'\\u{1F600}'",
+			tokens: [
+				{ startIndex: 0, type: 'string.dart' },
+				{ startIndex: 1, type: 'string.escape.dart' },
+				{ startIndex: 10, type: 'string.dart' }
+			]
+		}
+	],
+
 	// Annotations
 	[
 		{
