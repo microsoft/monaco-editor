@@ -920,5 +920,161 @@ testTokenization('javascript', [
 				{ startIndex: 20, type: 'string.js' }
 			]
 		}
+	],
+
+	// `get` and `set` are contextual keywords, they are only keywords when
+	// they introduce an accessor definition.
+	[
+		{
+			line: 'import get from \'lodash/get\';',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'identifier.js' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'keyword.js' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'string.js' },
+				{ startIndex: 28, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'const id = get(param1, param2);',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.js' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'delimiter.js' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'identifier.js' },
+				{ startIndex: 14, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 15, type: 'identifier.js' },
+				{ startIndex: 21, type: 'delimiter.js' },
+				{ startIndex: 22, type: '' },
+				{ startIndex: 23, type: 'identifier.js' },
+				{ startIndex: 29, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 30, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get value() { return 1; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.js' },
+				{ startIndex: 9, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'delimiter.bracket.js' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'keyword.js' },
+				{ startIndex: 20, type: '' },
+				{ startIndex: 21, type: 'number.js' },
+				{ startIndex: 22, type: 'delimiter.js' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'set value(v) { this._v = v; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.js' },
+				{ startIndex: 9, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 10, type: 'identifier.js' },
+				{ startIndex: 11, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'delimiter.bracket.js' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'keyword.js' },
+				{ startIndex: 19, type: 'delimiter.js' },
+				{ startIndex: 20, type: 'identifier.js' },
+				{ startIndex: 22, type: '' },
+				{ startIndex: 23, type: 'delimiter.js' },
+				{ startIndex: 24, type: '' },
+				{ startIndex: 25, type: 'identifier.js' },
+				{ startIndex: 26, type: 'delimiter.js' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'const o = { get value() { return 1; } };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.js' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'keyword.js' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'identifier.js' },
+				{ startIndex: 21, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'delimiter.bracket.js' },
+				{ startIndex: 25, type: '' },
+				{ startIndex: 26, type: 'keyword.js' },
+				{ startIndex: 32, type: '' },
+				{ startIndex: 33, type: 'number.js' },
+				{ startIndex: 34, type: 'delimiter.js' },
+				{ startIndex: 35, type: '' },
+				{ startIndex: 36, type: 'delimiter.bracket.js' },
+				{ startIndex: 37, type: '' },
+				{ startIndex: 38, type: 'delimiter.bracket.js' },
+				{ startIndex: 39, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'obj.get();',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.js' },
+				{ startIndex: 3, type: 'delimiter.js' },
+				{ startIndex: 4, type: 'identifier.js' },
+				{ startIndex: 7, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 9, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'const x = { get: 1 };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.js' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'identifier.js' },
+				{ startIndex: 15, type: 'delimiter.js' },
+				{ startIndex: 16, type: '' },
+				{ startIndex: 17, type: 'number.js' },
+				{ startIndex: 18, type: '' },
+				{ startIndex: 19, type: 'delimiter.bracket.js' },
+				{ startIndex: 20, type: 'delimiter.js' }
+			]
+		}
 	]
 ]);

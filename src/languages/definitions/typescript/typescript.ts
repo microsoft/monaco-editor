@@ -82,6 +82,9 @@ export const language = {
 	keywords: [
 		// Should match the keys of textToKeywordObj in
 		// https://github.com/microsoft/TypeScript/blob/master/src/compiler/scanner.ts
+		// `get` and `set` are deliberately not listed: they are contextual
+		// keywords, only highlighted when they introduce an accessor
+		// definition. See the `accessor` rule in the tokenizer below.
 		'abstract',
 		'any',
 		'as',
@@ -109,7 +112,6 @@ export const language = {
 		'for',
 		'from',
 		'function',
-		'get',
 		'if',
 		'implements',
 		'import',
@@ -138,7 +140,6 @@ export const language = {
 		'global',
 		'return',
 		'satisfies',
-		'set',
 		'static',
 		'string',
 		'super',
@@ -225,6 +226,14 @@ export const language = {
 		root: [[/[{}]/, 'delimiter.bracket'], { include: 'common' }],
 
 		common: [
+			// `get` and `set` are contextual keywords: they are only keywords
+			// when they introduce an accessor definition, e.g. `get value() {}`.
+			// In every other position they are ordinary identifiers, for
+			// example `import get from 'lodash/get'`.
+			[
+				/(get|set)(\s+)(?=[a-zA-Z_$][\w$]*\s*\()/,
+				['keyword', '']
+			],
 			// identifiers and keywords
 			[
 				/#?[a-z_$][\w$]*/,
