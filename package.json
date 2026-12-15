@@ -63,7 +63,7 @@
 		"css-loader": "^6.7.1",
 		"esbuild": "^0.25.9",
 		"file-loader": "^6.2.0",
-		"glob": "^7.2.0",
+		"glob": "^14.0.6",
 		"http-server": "^14.1.1",
 		"husky": "^7.0.4",
 		"jsdom": "^29.0.1",
