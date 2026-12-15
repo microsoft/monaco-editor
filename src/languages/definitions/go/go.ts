@@ -141,6 +141,8 @@ export const language = <languages.IMonarchLanguage>{
 	symbols: /[=><!~?:&|+\-*\/\^%]+/,
 	escapes: /\\(?:[abfnrtv\\"']|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})/,
 
+	digits: /\d(?:_?\d)*/,
+
 	// The main tokenizer for our languages
 	tokenizer: {
 		root: [
@@ -178,13 +180,12 @@ export const language = <languages.IMonarchLanguage>{
 			],
 
 			// numbers
-			[/\d*\d+[eE]([\-+]?\d+)?/, 'number.float'],
-			[/\d*\.\d+([eE][\-+]?\d+)?/, 'number.float'],
-			[/0[xX][0-9a-fA-F']*[0-9a-fA-F]/, 'number.hex'],
-			[/0[0-7']*[0-7]/, 'number.octal'],
-			[/0[bB][0-1']*[0-1]/, 'number.binary'],
-			[/\d[\d']*/, 'number'],
-			[/\d/, 'number'],
+			[/@digits[eE][+-]?@digits/, 'number.float'],
+			[/(?:@digits)?\.@digits(?:[eE][+-]?@digits)?/, 'number.float'],
+			[/0[xX](?:_?[0-9a-fA-F])+/, 'number.hex'],
+			[/0[oO]?(?:_?[0-7])+/, 'number.octal'],
+			[/0[bB](?:_?[01])+/, 'number.binary'],
+			[/@digits/, 'number'],
 
 			// delimiter: after number because of .\d floats
 			[/[;,.]/, 'delimiter'],
