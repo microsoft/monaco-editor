@@ -34,6 +34,7 @@ import './java/register';
 import './javascript/register';
 import './julia/register';
 import './kotlin/register';
+import './lean/register';
 import './less/register';
 import './lexon/register';
 import './lua/register';
