@@ -124,7 +124,7 @@ async function installWithoutNativeModules(pnpmVersion: string) {
 	}
 }
 
-async function buildAndTest() {
+export async function buildAndTest() {
 	const pnpmVersion = getPinnedPnpmVersion();
 	// npm passes arguments after `--` to a script, pnpm passes them on as they are.
 	const pm = pnpmVersion ? 'pnpm' : 'npm';
@@ -186,4 +186,6 @@ async function buildAndTest() {
 	await run(`${pm} test`, { cwd: testMonacoDir });
 }
 
-prepareMonacoEditorCoreReleaseStableOrNightly();
+if (require.main === module) {
+	prepareMonacoEditorCoreReleaseStableOrNightly();
+}
