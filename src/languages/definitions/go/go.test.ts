@@ -6,6 +6,32 @@
 import { testTokenization } from '../test/testRunner';
 
 testTokenization('go', [
+	[
+		{ line: '1_000', tokens: [{ startIndex: 0, type: 'number.go' }] },
+		{ line: '0xCA_FE', tokens: [{ startIndex: 0, type: 'number.hex.go' }] },
+		{ line: '0b1010_0110', tokens: [{ startIndex: 0, type: 'number.binary.go' }] },
+		{ line: '0o_755', tokens: [{ startIndex: 0, type: 'number.octal.go' }] },
+		{ line: '0_600', tokens: [{ startIndex: 0, type: 'number.octal.go' }] },
+		{ line: '0X_FF', tokens: [{ startIndex: 0, type: 'number.hex.go' }] },
+		{ line: '1_000.2_5e+1_0', tokens: [{ startIndex: 0, type: 'number.float.go' }] },
+		{ line: '.5_0', tokens: [{ startIndex: 0, type: 'number.float.go' }] },
+		{ line: '1_2e3_4', tokens: [{ startIndex: 0, type: 'number.float.go' }] },
+		{
+			line: '1__0',
+			tokens: [
+				{ startIndex: 0, type: 'number.go' },
+				{ startIndex: 1, type: 'identifier.go' }
+			]
+		},
+		{
+			line: '42_',
+			tokens: [
+				{ startIndex: 0, type: 'number.go' },
+				{ startIndex: 2, type: 'identifier.go' }
+			]
+		}
+	],
+
 	// Tests
 	[
 		{
