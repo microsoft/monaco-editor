@@ -8,7 +8,10 @@ import { HTMLWorker } from './htmlWorker';
 
 self.onmessage = () => {
 	// ignore the first message
-	worker.initialize((ctx, createData) => {
-		return new HTMLWorker(ctx, createData);
-	});
+	worker.initialize(
+		(ctx, createData) => {
+			return new HTMLWorker(ctx, createData);
+		},
+		(data) => typeof data?.languageId === 'string' && data.languageSettings != null
+	);
 };
