@@ -890,5 +890,49 @@ testTokenization('kotlin', [
 			line: '"""',
 			tokens: [{ startIndex: 0, type: 'string.kt' }]
 		}
+	],
+
+	// Raw strings have no escapes
+	[
+		{
+			line: 'Regex("""\\d+\\.\\w""")',
+			tokens: [
+				{ startIndex: 0, type: 'type.identifier.kt' },
+				{ startIndex: 5, type: 'delimiter.parenthesis.kt' },
+				{ startIndex: 6, type: 'string.kt' },
+				{ startIndex: 19, type: 'delimiter.parenthesis.kt' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'f("""C:\\dir\\""", x)',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.kt' },
+				{ startIndex: 1, type: 'delimiter.parenthesis.kt' },
+				{ startIndex: 2, type: 'string.kt' },
+				{ startIndex: 15, type: 'delimiter.kt' },
+				{ startIndex: 16, type: '' },
+				{ startIndex: 17, type: 'identifier.kt' },
+				{ startIndex: 18, type: 'delimiter.parenthesis.kt' }
+			]
+		}
+	],
+
+	// Quotes directly before the closing delimiter belong to the raw string
+	[
+		{
+			line: 'f("""say "hi"""", x)',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.kt' },
+				{ startIndex: 1, type: 'delimiter.parenthesis.kt' },
+				{ startIndex: 2, type: 'string.kt' },
+				{ startIndex: 16, type: 'delimiter.kt' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'identifier.kt' },
+				{ startIndex: 19, type: 'delimiter.parenthesis.kt' }
+			]
+		}
 	]
 ]);
