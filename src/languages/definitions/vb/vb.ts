@@ -366,7 +366,8 @@ export const language = <languages.IMonarchLanguage>{
 			[/\d*\d+e([\-+]?\d+)?(@floatsuffix)/, 'number.float'],
 			[/\d*\.\d+(e[\-+]?\d+)?(@floatsuffix)/, 'number.float'],
 			[/&H[0-9a-f]+(@integersuffix)/, 'number.hex'],
-			[/&0[0-7]+(@integersuffix)/, 'number.octal'],
+			[/&O[0-7]+(@integersuffix)/, 'number.octal'],
+			[/&B[01]+(@integersuffix)/, 'number.binary'],
 			[/\d+(@integersuffix)/, 'number'],
 
 			// date literal
