@@ -45,6 +45,101 @@ testTokenization('markdown', [
 		}
 	],
 
+	// strong emphasis
+	[
+		{
+			line: '**hello**',
+			tokens: [{ startIndex: 0, type: 'strong.md' }]
+		}
+	],
+
+	[
+		{
+			line: '__hello__',
+			tokens: [{ startIndex: 0, type: 'strong.md' }]
+		}
+	],
+
+	// no strong emphasis when the delimiter is followed or preceded by whitespace
+	[
+		{
+			line: '** hello**',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	[
+		{
+			line: '**hello **',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	[
+		{
+			line: '** hello **',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	[
+		{
+			line: '__ hello__',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	[
+		{
+			line: '__hello __',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	// emphasis
+	[
+		{
+			line: '*hello*',
+			tokens: [{ startIndex: 0, type: 'emphasis.md' }]
+		}
+	],
+
+	[
+		{
+			line: '_hello_',
+			tokens: [{ startIndex: 0, type: 'emphasis.md' }]
+		}
+	],
+
+	// no emphasis when the delimiter is followed or preceded by whitespace
+	[
+		{
+			line: 'a * hello*',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	[
+		{
+			line: 'a *hello *',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	[
+		{
+			line: '_ hello_',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	[
+		{
+			line: '_hello _',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
 	// simple HTML content
 	[
 		{
