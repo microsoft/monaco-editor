@@ -91,6 +91,20 @@ testTokenization('vb', [
 
 	// Numbers
 	[
+		{ line: '&O77', tokens: [{ startIndex: 0, type: 'number.octal.vb' }] },
+		{ line: '&o10L', tokens: [{ startIndex: 0, type: 'number.octal.vb' }] },
+		{ line: '&B1010', tokens: [{ startIndex: 0, type: 'number.binary.vb' }] },
+		{ line: '&b11UL', tokens: [{ startIndex: 0, type: 'number.binary.vb' }] },
+		{
+			line: '&077',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.vb' },
+				{ startIndex: 1, type: 'number.vb' }
+			]
+		}
+	],
+
+	[
 		{
 			line: '0',
 			tokens: [{ startIndex: 0, type: 'number.vb' }]
