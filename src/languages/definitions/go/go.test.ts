@@ -1488,5 +1488,47 @@ testTokenization('go', [
 			line: '`Hello world() ""`',
 			tokens: [{ startIndex: 0, type: 'string.go' }]
 		}
+	],
+
+	[
+		{
+			line: '1_000_000',
+			tokens: [{ startIndex: 0, type: 'number.go' }]
+		}
+	],
+
+	[
+		{
+			line: '0x_FF_FF',
+			tokens: [{ startIndex: 0, type: 'number.hex.go' }]
+		}
+	],
+
+	[
+		{
+			line: '0o755',
+			tokens: [{ startIndex: 0, type: 'number.octal.go' }]
+		}
+	],
+
+	[
+		{
+			line: '0b_1010_0101',
+			tokens: [{ startIndex: 0, type: 'number.binary.go' }]
+		}
+	],
+
+	[
+		{
+			line: '1_000.000_5',
+			tokens: [{ startIndex: 0, type: 'number.float.go' }]
+		}
+	],
+
+	[
+		{
+			line: '6.022_140e2_3',
+			tokens: [{ startIndex: 0, type: 'number.float.go' }]
+		}
 	]
 ]);

@@ -178,12 +178,12 @@ export const language = <languages.IMonarchLanguage>{
 			],
 
 			// numbers
-			[/\d*\d+[eE]([\-+]?\d+)?/, 'number.float'],
-			[/\d*\.\d+([eE][\-+]?\d+)?/, 'number.float'],
-			[/0[xX][0-9a-fA-F']*[0-9a-fA-F]/, 'number.hex'],
-			[/0[0-7']*[0-7]/, 'number.octal'],
-			[/0[bB][0-1']*[0-1]/, 'number.binary'],
-			[/\d[\d']*/, 'number'],
+			[/\d[\d_]*[eE]([\-+]?\d[\d_]*)?/, 'number.float'],
+			[/(\d[\d_]*)?\.\d[\d_]*([eE][\-+]?\d[\d_]*)?/, 'number.float'],
+			[/0[xX][0-9a-fA-F_]*[0-9a-fA-F]/, 'number.hex'],
+			[/0[oO]?[0-7_]*[0-7]/, 'number.octal'],
+			[/0[bB][0-1_]*[0-1]/, 'number.binary'],
+			[/\d[\d_]*/, 'number'],
 			[/\d/, 'number'],
 
 			// delimiter: after number because of .\d floats
