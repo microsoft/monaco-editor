@@ -972,5 +972,54 @@ testTokenization('csharp', [
 				{ startIndex: 45, type: 'delimiter.cs' }
 			]
 		}
+	],
+
+	[
+		{
+			line: '1.5m',
+			tokens: [{ startIndex: 0, type: 'number.float.cs' }]
+		}
+	],
+
+	[
+		{
+			line: '10m',
+			tokens: [{ startIndex: 0, type: 'number.float.cs' }]
+		}
+	],
+
+	[
+		{
+			line: '2f',
+			tokens: [{ startIndex: 0, type: 'number.float.cs' }]
+		}
+	],
+
+	[
+		{
+			line: '10UL',
+			tokens: [{ startIndex: 0, type: 'number.cs' }]
+		}
+	],
+
+	[
+		{
+			line: '42lu',
+			tokens: [{ startIndex: 0, type: 'number.cs' }]
+		}
+	],
+
+	[
+		{
+			line: '0xFFu',
+			tokens: [{ startIndex: 0, type: 'number.hex.cs' }]
+		}
+	],
+
+	[
+		{
+			line: '0b1010L',
+			tokens: [{ startIndex: 0, type: 'number.hex.cs' }]
+		}
 	]
 ]);
