@@ -614,5 +614,73 @@ testTokenization('css', [
 				{ startIndex: 4, type: 'delimiter.css' }
 			]
 		}
+	],
+
+	// Nested @media condition with a line break after the colon keeps the block's property names
+	[
+		{
+			line: '.card {',
+			tokens: [
+				{ startIndex: 0, type: 'tag.css' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'delimiter.bracket.css' }
+			]
+		},
+		{
+			line: '  @media (min-width:',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 10, type: 'attribute.name.css' }
+			]
+		},
+		{
+			line: '    40em) { color: red; }',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 4, type: 'attribute.value.number.css' },
+				{ startIndex: 6, type: 'attribute.value.unit.css' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 12, type: 'attribute.name.css' },
+				{ startIndex: 18, type: '' },
+				{ startIndex: 19, type: 'attribute.value.css' },
+				{ startIndex: 22, type: 'delimiter.css' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'delimiter.bracket.css' }
+			]
+		}
+	],
+
+	// Nested @container condition with a line break after the colon keeps the block's property names
+	[
+		{
+			line: '.card {',
+			tokens: [
+				{ startIndex: 0, type: 'tag.css' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'delimiter.bracket.css' }
+			]
+		},
+		{
+			line: '  @container (min-width:',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 14, type: 'attribute.name.css' }
+			]
+		},
+		{
+			line: '    40em) { color: red; }',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 4, type: 'attribute.value.number.css' },
+				{ startIndex: 6, type: 'attribute.value.unit.css' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 12, type: 'attribute.name.css' },
+				{ startIndex: 18, type: '' },
+				{ startIndex: 19, type: 'attribute.value.css' },
+				{ startIndex: 22, type: 'delimiter.css' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'delimiter.bracket.css' }
+			]
+		}
 	]
 ]);

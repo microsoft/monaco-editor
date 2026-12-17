@@ -121,7 +121,8 @@ export const language = <languages.IMonarchLanguage>{
 			{ include: '@term' },
 			['!important', 'keyword'],
 			[';', 'delimiter', '@pop'],
-			['(?=})', { token: '', next: '@pop' }] // missing semicolon
+			['(?=})', { token: '', next: '@pop' }], // missing semicolon
+			['(?={)', { token: '', next: '@pop' }] // not a rule value, e.g. the condition of a nested at-rule
 		],
 
 		warndebug: [['[@](warn|debug)', { token: 'keyword', next: '@declarationbody' }]],
