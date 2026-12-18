@@ -61,7 +61,9 @@ class ParentsStack {
 			a = a.parent;
 			b = b.parent;
 		}
-		return true;
+		// A stack that is a prefix of the other is not equal: the nesting
+		// depths differ even though the top types match (#5661).
+		return !a && !b;
 	}
 }
 
