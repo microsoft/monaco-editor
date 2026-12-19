@@ -27,7 +27,7 @@ monaco.languages.registerInlayHintsProvider("javascript", {
 					kind: monaco.languages.InlayHintKind.Type,
 					position: { column: 16, lineNumber: 2 },
 					label: `: Number`,
-					whitespaceBefore: true, // see difference between a and b parameter
+					paddingLeft: true, // Add space before the type hint for b.
 				},
 				{
 					kind: monaco.languages.InlayHintKind.Parameter,
@@ -38,7 +38,7 @@ monaco.languages.registerInlayHintsProvider("javascript", {
 					kind: monaco.languages.InlayHintKind.Parameter,
 					position: { column: 21, lineNumber: 4 },
 					label: `b:`,
-					whitespaceAfter: true, // similar to whitespaceBefore
+					paddingRight: true, // Add space after the parameter hint for b.
 				},
 			],
 			dispose: () => {},
