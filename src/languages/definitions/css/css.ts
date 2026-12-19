@@ -87,6 +87,7 @@ export const language = <languages.IMonarchLanguage>{
 
 		selectorbody: [
 			{ include: '@comments' },
+			['--[\\w\\-]*@ws:', 'attribute.name', '@customvalue'], // custom property definition: never a nested selector
 			['[*_]?@identifier@ws:(?=(\\s|\\d|$|[^{;}]*[;}]))', 'attribute.name', '@rulevalue'], // rule definition: to distinguish from a nested selector check for whitespace, number, end of line or a semicolon
 			['}', { token: 'delimiter.bracket', next: '@pop' }]
 		],
@@ -123,6 +124,24 @@ export const language = <languages.IMonarchLanguage>{
 			[';', 'delimiter', '@pop'],
 			['(?=})', { token: '', next: '@pop' }], // missing semicolon
 			['(?={)', { token: '', next: '@pop' }] // not a rule value, e.g. the condition of a nested at-rule
+		],
+
+		// a custom property value can contain balanced {} blocks
+		customvalue: [
+			['{', { token: 'delimiter.bracket', next: '@customblock' }],
+			['\\(', { token: 'delimiter.parenthesis', next: '@parenthizedterm' }],
+			['(?=\\))', { token: '', next: '@pop' }], // not a custom property value, e.g. the condition of a nested style() query
+			{ include: '@rulevalue' }
+		],
+
+		customblock: [
+			{ include: '@comments' },
+			{ include: '@strings' },
+			['{', { token: 'delimiter.bracket', next: '@customblock' }],
+			['}', { token: 'delimiter.bracket', next: '@pop' }],
+			['\\(', { token: 'delimiter.parenthesis', next: '@parenthizedterm' }],
+			[';', 'delimiter'],
+			{ include: '@term' }
 		],
 
 		warndebug: [['[@](warn|debug)', { token: 'keyword', next: '@declarationbody' }]],

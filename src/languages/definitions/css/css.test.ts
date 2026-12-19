@@ -682,5 +682,121 @@ testTokenization('css', [
 				{ startIndex: 24, type: 'delimiter.bracket.css' }
 			]
 		}
+	],
+
+	// Custom property value containing a balanced block
+	[
+		{
+			line: '.card { --theme: { "dark" 10px #fff }; }',
+			tokens: [
+				{ startIndex: 0, type: 'tag.css' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'delimiter.bracket.css' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'attribute.name.css' },
+				{ startIndex: 16, type: '' },
+				{ startIndex: 17, type: 'delimiter.bracket.css' },
+				{ startIndex: 18, type: '' },
+				{ startIndex: 19, type: 'string.css' },
+				{ startIndex: 25, type: '' },
+				{ startIndex: 26, type: 'attribute.value.number.css' },
+				{ startIndex: 28, type: 'attribute.value.unit.css' },
+				{ startIndex: 30, type: '' },
+				{ startIndex: 31, type: 'attribute.value.hex.css' },
+				{ startIndex: 35, type: '' },
+				{ startIndex: 36, type: 'delimiter.bracket.css' },
+				{ startIndex: 37, type: 'delimiter.css' },
+				{ startIndex: 38, type: '' },
+				{ startIndex: 39, type: 'delimiter.bracket.css' }
+			]
+		}
+	],
+
+	// Multi-line custom property block with a semicolon and a nested block, followed by another property
+	[
+		{
+			line: '.card {',
+			tokens: [
+				{ startIndex: 0, type: 'tag.css' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'delimiter.bracket.css' }
+			]
+		},
+		{
+			line: '  --theme: {',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'attribute.name.css' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'delimiter.bracket.css' }
+			]
+		},
+		{
+			line: '    "dark"; { 10px #fff }',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 4, type: 'string.css' },
+				{ startIndex: 10, type: 'delimiter.css' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'delimiter.bracket.css' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'attribute.value.number.css' },
+				{ startIndex: 16, type: 'attribute.value.unit.css' },
+				{ startIndex: 18, type: '' },
+				{ startIndex: 19, type: 'attribute.value.hex.css' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'delimiter.bracket.css' }
+			]
+		},
+		{
+			line: '  };',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'delimiter.bracket.css' },
+				{ startIndex: 3, type: 'delimiter.css' }
+			]
+		},
+		{
+			line: '  color: red;',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'attribute.name.css' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'attribute.value.css' },
+				{ startIndex: 12, type: 'delimiter.css' }
+			]
+		},
+		{
+			line: '}',
+			tokens: [{ startIndex: 0, type: 'delimiter.bracket.css' }]
+		}
+	],
+
+	// Custom property in a nested style() container query condition keeps the block's property names
+	[
+		{
+			line: '.card {',
+			tokens: [
+				{ startIndex: 0, type: 'tag.css' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'delimiter.bracket.css' }
+			]
+		},
+		{
+			line: '  @container style(--theme: dark) { color: red; }',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 19, type: 'attribute.name.css' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'attribute.value.css' },
+				{ startIndex: 32, type: '' },
+				{ startIndex: 36, type: 'attribute.name.css' },
+				{ startIndex: 42, type: '' },
+				{ startIndex: 43, type: 'attribute.value.css' },
+				{ startIndex: 46, type: 'delimiter.css' },
+				{ startIndex: 47, type: '' },
+				{ startIndex: 48, type: 'delimiter.bracket.css' }
+			]
+		}
 	]
 ]);
