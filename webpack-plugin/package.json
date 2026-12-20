@@ -32,7 +32,7 @@
 	"devDependencies": {
 		"css-loader": "^6.6.0",
 		"file-loader": "^6.2.0",
-		"glob": "^7.2.0",
+		"glob": "^14.0.6",
 		"monaco-editor": "^0.32.0",
 		"style-loader": "^3.3.1",
 		"typescript": "^5.4.5",
