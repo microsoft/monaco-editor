@@ -191,6 +191,43 @@ testTokenization('python', [
 		}
 	],
 
+	[
+		{
+			line: '1_000 1_2.3_4e+5_6j .5_0',
+			tokens: [
+				{ startIndex: 0, type: 'number.python' },
+				{ startIndex: 5, type: 'white.python' },
+				{ startIndex: 6, type: 'number.python' },
+				{ startIndex: 19, type: 'white.python' },
+				{ startIndex: 20, type: 'number.python' }
+			]
+		},
+		{
+			line: '1_000.e-2_0',
+			tokens: [{ startIndex: 0, type: 'number.python' }]
+		},
+		{
+			line: '0X_CA_FE 0b1010_0001 0o7_55',
+			tokens: [
+				{ startIndex: 0, type: 'number.hex.python' },
+				{ startIndex: 8, type: 'white.python' },
+				{ startIndex: 9, type: 'number.binary.python' },
+				{ startIndex: 20, type: 'white.python' },
+				{ startIndex: 21, type: 'number.octal.python' }
+			]
+		},
+		{
+			line: '1__0 0xCA_FE_tail',
+			tokens: [
+				{ startIndex: 0, type: 'number.python' },
+				{ startIndex: 1, type: 'identifier.python' },
+				{ startIndex: 4, type: 'white.python' },
+				{ startIndex: 5, type: 'number.hex.python' },
+				{ startIndex: 12, type: 'identifier.python' }
+			]
+		}
+	],
+
 	// F-Strings
 	[
 		{

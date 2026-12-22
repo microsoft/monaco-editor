@@ -200,6 +200,8 @@ export const language = <languages.IMonarchLanguage>{
 		{ open: '(', close: ')', token: 'delimiter.parenthesis' }
 	],
 
+	digits: /\d(?:_?\d)*/,
+
 	tokenizer: {
 		root: [
 			{ include: '@whitespace' },
@@ -241,10 +243,12 @@ export const language = <languages.IMonarchLanguage>{
 			[/"/, 'string']
 		],
 
-		// Recognize hex, negatives, decimals, imaginaries, longs, and scientific notation
+		// Base prefixes also allow a single underscore before the first digit.
 		numbers: [
-			[/-?0x([abcdef]|[ABCDEF]|\d)+[lL]?/, 'number.hex'],
-			[/-?(\d*\.)?\d+([eE][+\-]?\d+)?[jJ]?[lL]?/, 'number']
+			[/-?0[xX](?:_?[0-9a-fA-F])+[lL]?/, 'number.hex'],
+			[/-?0[bB](?:_?[01])+[lL]?/, 'number.binary'],
+			[/-?0[oO](?:_?[0-7])+[lL]?/, 'number.octal'],
+			[/-?(?:@digits(?:\.(?:@digits)?)?|\.@digits)(?:[eE][+-]?@digits)?[jJ]?[lL]?/, 'number']
 		],
 
 		// Recognize strings, including those broken across lines with \ (but not without)
