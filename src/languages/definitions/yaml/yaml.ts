@@ -56,7 +56,8 @@ export const language = <languages.IMonarchLanguage>{
 
 	// A comment after a plain scalar requires separating whitespace.
 	scalarEnd: /(?=[ \t]*$|[ \t]+#)/,
-	flowScalarEnd: /@scalarEnd|(?=[ \t]*[,\]}])/,
+	// In flow collections a plain scalar may continue on the next line.
+	flowScalarEnd: /(?=[ \t]*[,\]}]|[ \t]+#)/,
 
 	escapes: /\\(?:[btnfr\\"']|[0-7][0-7]?|[0-3][0-7]{2})/,
 
@@ -209,7 +210,7 @@ export const language = <languages.IMonarchLanguage>{
 			[/@numberNaN@flowScalarEnd/, 'number.nan'],
 			[/@numberDate@flowScalarEnd/, 'number.date'],
 			[
-				/[^,\]}]+?@flowScalarEnd/,
+				/[^,\]}]+?(?:@flowScalarEnd|(?=[ \t]*$))/,
 				{
 					cases: {
 						'@keywords': 'keyword',

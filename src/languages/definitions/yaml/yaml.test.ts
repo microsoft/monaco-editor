@@ -507,6 +507,23 @@ testTokenization('yaml', [
 	],
 	[
 		{
+			line: '[3',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.square.yaml' },
+				{ startIndex: 1, type: 'string.yaml' }
+			]
+		},
+		{
+			line: '  apples]',
+			tokens: [
+				{ startIndex: 0, type: 'white.yaml' },
+				{ startIndex: 2, type: 'string.yaml' },
+				{ startIndex: 8, type: 'delimiter.square.yaml' }
+			]
+		}
+	],
+	[
+		{
 			line: '[true , 3 # count',
 			tokens: [
 				{ startIndex: 0, type: 'delimiter.square.yaml' },
