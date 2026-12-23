@@ -55,6 +55,52 @@ testTokenization(
 			}
 		],
 
+		// PHP 8 attributes
+		[
+			{ line: '<?php', tokens: [{ startIndex: 0, type: 'metatag.php' }] },
+			{
+				line: '#[First, Second]',
+				tokens: [
+					{ startIndex: 0, type: 'delimiter.array.php' },
+					{ startIndex: 2, type: 'identifier.php' },
+					{ startIndex: 7, type: 'delimiter.php' },
+					{ startIndex: 8, type: '' },
+					{ startIndex: 9, type: 'identifier.php' },
+					{ startIndex: 15, type: 'delimiter.array.php' }
+				]
+			},
+			{
+				line: '#[Example([',
+				tokens: [
+					{ startIndex: 0, type: 'delimiter.array.php' },
+					{ startIndex: 2, type: 'identifier.php' },
+					{ startIndex: 9, type: 'delimiter.parenthesis.php' },
+					{ startIndex: 10, type: 'delimiter.array.php' }
+				]
+			},
+			{ line: "'#['", tokens: [{ startIndex: 0, type: 'string.php' }] },
+			{
+				line: '])] # [still a comment]',
+				tokens: [
+					{ startIndex: 0, type: 'delimiter.array.php' },
+					{ startIndex: 1, type: 'delimiter.parenthesis.php' },
+					{ startIndex: 2, type: 'delimiter.array.php' },
+					{ startIndex: 3, type: '' },
+					{ startIndex: 4, type: 'comment.php' }
+				]
+			},
+			{
+				line: 'class C {}',
+				tokens: [
+					{ startIndex: 0, type: 'keyword.php' },
+					{ startIndex: 5, type: '' },
+					{ startIndex: 6, type: 'identifier.php' },
+					{ startIndex: 7, type: '' },
+					{ startIndex: 8, type: 'delimiter.bracket.php' }
+				]
+			}
+		],
+
 		// Variables
 		[
 			{
