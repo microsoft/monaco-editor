@@ -180,6 +180,8 @@ export const language = <languages.IMonarchLanguage>{
 			// class name highlighting
 			[/[A-Z][\w\$]*/, 'type.identifier'],
 
+			[/(?:package|import)(?=[ \t]+[a-zA-Z_$])/, 'keyword.$0', '@qualifiedName'],
+
 			// identifiers and keywords
 			[
 				/[a-zA-Z_$][\w$]*/,
@@ -230,6 +232,17 @@ export const language = <languages.IMonarchLanguage>{
 			[/'[^\\']'/, 'string'],
 			[/(')(@escapes)(')/, ['string', 'string.escape', 'string']],
 			[/'/, 'string.invalid']
+		],
+
+		// Soft keywords are identifiers in package and import paths. Return to
+		// root after the final segment so aliases and following code tokenize normally.
+		qualifiedName: [
+			[/[ \t]+/, ''],
+			[/\./, 'delimiter'],
+			[/[A-Z][\w$]*(?=[ \t]*\.[ \t]*[a-zA-Z_$])/, 'type.identifier'],
+			[/[a-z_$][\w$]*(?=[ \t]*\.[ \t]*[a-zA-Z_$])/, 'identifier'],
+			[/[a-z_$][\w$]*/, 'identifier', '@pop'],
+			[/./, '@rematch', '@pop']
 		],
 
 		whitespace: [

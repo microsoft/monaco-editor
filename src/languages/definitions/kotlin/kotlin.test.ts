@@ -226,6 +226,76 @@ testTokenization('kotlin', [
 		}
 	],
 
+	// Soft keywords in package and import paths
+	[
+		{
+			line: 'package com.boo.field',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.package.kt' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'identifier.kt' },
+				{ startIndex: 11, type: 'delimiter.kt' },
+				{ startIndex: 12, type: 'identifier.kt' },
+				{ startIndex: 15, type: 'delimiter.kt' },
+				{ startIndex: 16, type: 'identifier.kt' }
+			]
+		},
+		{ line: 'field', tokens: [{ startIndex: 0, type: 'keyword.field.kt' }] },
+		{
+			line: 'import com.foo.field.bar as Alias',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.import.kt' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'identifier.kt' },
+				{ startIndex: 10, type: 'delimiter.kt' },
+				{ startIndex: 11, type: 'identifier.kt' },
+				{ startIndex: 14, type: 'delimiter.kt' },
+				{ startIndex: 15, type: 'identifier.kt' },
+				{ startIndex: 20, type: 'delimiter.kt' },
+				{ startIndex: 21, type: 'identifier.kt' },
+				{ startIndex: 24, type: '' },
+				{ startIndex: 25, type: 'keyword.as.kt' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'type.identifier.kt' }
+			]
+		},
+		{
+			line: 'import com.field.Foo; field',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.import.kt' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'identifier.kt' },
+				{ startIndex: 10, type: 'delimiter.kt' },
+				{ startIndex: 11, type: 'identifier.kt' },
+				{ startIndex: 16, type: 'delimiter.kt' },
+				{ startIndex: 17, type: 'type.identifier.kt' },
+				{ startIndex: 20, type: 'delimiter.kt' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'keyword.field.kt' }
+			]
+		},
+		{
+			line: 'package field // comment',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.package.kt' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'identifier.kt' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'comment.kt' }
+			]
+		},
+		{
+			line: 'import com.field.*',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.import.kt' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'identifier.kt' },
+				{ startIndex: 10, type: 'delimiter.kt' },
+				{ startIndex: 11, type: 'identifier.kt' },
+				{ startIndex: 16, type: 'delimiter.kt' }
+			]
+		}
+	],
 	// Keywords
 	[
 		{
