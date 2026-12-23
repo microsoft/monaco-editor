@@ -410,7 +410,18 @@ export const language = <languages.IMonarchLanguage>{
 		],
 
 		phpDoubleQuoteString: [
-			[/[^\\"]+/, 'string.php'],
+			[/[^\\"$]+/, 'string.php'],
+			[
+				/\$[a-zA-Z_\x80-\uFFFF][\w\x80-\uFFFF]*/,
+				{
+					cases: {
+						'@phpPreDefinedVariables': 'variable.predefined.php',
+						'@default': 'variable.php'
+					}
+				}
+			],
+			[/\$/, 'string.php'],
+			[/\\\$/, 'string.escape.php'],
 			[/@escapes/, 'string.escape.php'],
 			[/\\./, 'string.escape.invalid.php'],
 			[/"/, 'string.php', '@pop']

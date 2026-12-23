@@ -8,6 +8,50 @@ import { testTokenization } from '../test/testRunner';
 testTokenization(
 	['php', 'css', 'javascript'],
 	[
+		// #1431: interpolate variables only in double-quoted strings.
+		[
+			{ line: '<?php', tokens: [{ startIndex: 0, type: 'metatag.php' }] },
+			{
+				line: '"Hi $name and {$_GET}!"',
+				tokens: [
+					{ startIndex: 0, type: 'string.php' },
+					{ startIndex: 4, type: 'variable.php' },
+					{ startIndex: 9, type: 'string.php' },
+					{ startIndex: 15, type: 'variable.predefined.php' },
+					{ startIndex: 20, type: 'string.php' }
+				]
+			},
+			{
+				line: '"\\$name $5 $"',
+				tokens: [
+					{ startIndex: 0, type: 'string.php' },
+					{ startIndex: 1, type: 'string.escape.php' },
+					{ startIndex: 3, type: 'string.php' }
+				]
+			},
+			{
+				line: '"$café_2" . $after',
+				tokens: [
+					{ startIndex: 0, type: 'string.php' },
+					{ startIndex: 1, type: 'variable.php' },
+					{ startIndex: 8, type: 'string.php' },
+					{ startIndex: 9, type: '' },
+					{ startIndex: 10, type: 'delimiter.php' },
+					{ startIndex: 11, type: '' },
+					{ startIndex: 12, type: 'variable.php' }
+				]
+			},
+			{ line: "'$name'", tokens: [{ startIndex: 0, type: 'string.php' }] },
+			{
+				line: '"\\\\$name"',
+				tokens: [
+					{ startIndex: 0, type: 'string.php' },
+					{ startIndex: 1, type: 'string.escape.php' },
+					{ startIndex: 3, type: 'variable.php' },
+					{ startIndex: 8, type: 'string.php' }
+				]
+			}
+		],
 		// Bug 13596:[ErrorTelemetry] Stream did not advance while tokenizing. Mode id is php (stuck)
 		// We're testing the fact that tokenize does not throw
 		[
