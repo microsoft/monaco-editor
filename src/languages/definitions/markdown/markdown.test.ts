@@ -45,6 +45,61 @@ testTokenization('markdown', [
 		}
 	],
 
+	// image as link text
+	[
+		{
+			line: '[![](./x.png)](./x.html)',
+			tokens: [{ startIndex: 0, type: 'string.link.md' }]
+		}
+	],
+
+	[
+		{
+			line: '[![alt](./x.png)](./x.html) text',
+			tokens: [
+				{ startIndex: 0, type: 'string.link.md' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 6, type: 'string.link.md' },
+				{ startIndex: 27, type: '' }
+			]
+		}
+	],
+
+	[
+		{
+			line: '[![a](b)](c) [![d](e)](f)',
+			tokens: [
+				{ startIndex: 0, type: 'string.link.md' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'string.link.md' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'string.link.md' },
+				{ startIndex: 16, type: '' },
+				{ startIndex: 17, type: 'string.link.md' }
+			]
+		}
+	],
+
+	// plain links and images, and an image in an unclosed link
+	[
+		{
+			line: '[a](b) ![c](d) [![e](f)',
+			tokens: [
+				{ startIndex: 0, type: 'string.link.md' },
+				{ startIndex: 1, type: '' },
+				{ startIndex: 2, type: 'string.link.md' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'string.link.md' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'string.link.md' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'string.link.md' },
+				{ startIndex: 16, type: '' },
+				{ startIndex: 19, type: 'string.link.md' }
+			]
+		}
+	],
+
 	// simple HTML content
 	[
 		{
