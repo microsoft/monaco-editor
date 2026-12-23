@@ -4,7 +4,7 @@
 		<meta charset="UTF-8" />
 		<meta
 			http-equiv="Content-Security-Policy"
-			content="default-src 'none'; script-src file: 'sha256-RtE3AqQ1tBhtcwykhJsEKY7jjCqiGy5yH1mRDwu6gEE='; style-src 'unsafe-inline' file:; font-src file:"
+			content="default-src 'none'; script-src file: 'sha256-+DDkacLI+f+jbecHUJCWt7elIEeb6Cc+7UZeBtwGsYw='; style-src 'unsafe-inline' file:; font-src file:"
 		/>
 		<title>Monaco Editor!</title>
 	</head>
@@ -16,20 +16,13 @@
 	<script>
 		(function () {
 			const path = require('path');
+			const { pathToFileURL } = require('url');
 			const amdLoader = require('../node_modules/monaco-editor/min/vs/loader.js');
 			const amdRequire = amdLoader.require;
 			const amdDefine = amdLoader.require.define;
 
-			function uriFromPath(_path) {
-				var pathName = path.resolve(_path).replace(/\\/g, '/');
-				if (pathName.length > 0 && pathName.charAt(0) !== '/') {
-					pathName = '/' + pathName;
-				}
-				return encodeURI('file://' + pathName);
-			}
-
 			amdRequire.config({
-				baseUrl: uriFromPath(path.join(__dirname, '../node_modules/monaco-editor/min'))
+				baseUrl: pathToFileURL(path.join(__dirname, '../node_modules/monaco-editor/min')).href
 			});
 
 			// workaround monaco-css not understanding the environment
