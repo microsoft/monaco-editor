@@ -80,6 +80,31 @@ testTokenization('markdown', [
 		}
 	],
 
+	// image as link text, with an empty destination
+	[
+		{
+			line: '[![alt](img)]() next',
+			tokens: [
+				{ startIndex: 0, type: 'string.link.md' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 6, type: 'string.link.md' },
+				{ startIndex: 15, type: '' }
+			]
+		}
+	],
+
+	[
+		{
+			line: '[![alt]()](/docs) next',
+			tokens: [
+				{ startIndex: 0, type: 'string.link.md' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 6, type: 'string.link.md' },
+				{ startIndex: 17, type: '' }
+			]
+		}
+	],
+
 	// plain links and images, and an image in an unclosed link
 	[
 		{

@@ -152,7 +152,7 @@ export const language = <languages.IMonarchLanguage>{
 			[/\{+[^}]+\}+/, 'string.target'],
 			// link whose text is an image: [![alt](image)](target)
 			[
-				/(\[!\[)((?:[^\[\]\\]|@escapes)*)(\]\([^\)]+\)\]\([^\)]+\))/,
+				/(\[!\[)((?:[^\[\]\\]|@escapes)*)(\]\([^\)]*\)\]\([^\)]*\))/,
 				['string.link', '', 'string.link']
 			],
 			[/(!?\[)((?:[^\]\\]|@escapes)*)(\]\([^\)]+\))/, ['string.link', '', 'string.link']],
