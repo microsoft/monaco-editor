@@ -2404,6 +2404,75 @@ testTokenization(
 				line: 'if',
 				tokens: [{ startIndex: 0, type: 'keyword.php' }]
 			}
+		],
+
+		// Heredoc
+		[
+			{
+				line: '<?php $str = <<<EOF',
+				tokens: [
+					{ startIndex: 0, type: 'metatag.php' },
+					{ startIndex: 5, type: '' },
+					{ startIndex: 6, type: 'variable.php' },
+					{ startIndex: 10, type: '' },
+					{ startIndex: 11, type: 'delimiter.php' },
+					{ startIndex: 12, type: '' },
+					{ startIndex: 13, type: 'string.heredoc.delimiter' }
+				]
+			},
+			{
+				line: 'Hello $name with "quotes"',
+				tokens: [
+					{ startIndex: 0, type: 'string.heredoc' },
+					{ startIndex: 6, type: 'variable.php' },
+					{ startIndex: 11, type: 'string.heredoc' }
+				]
+			},
+			{
+				line: 'EOF;',
+				tokens: [
+					{ startIndex: 0, type: 'string.heredoc.delimiter' },
+					{ startIndex: 3, type: 'delimiter.php' }
+				]
+			},
+			{
+				line: '$after = 1;',
+				tokens: [
+					{ startIndex: 0, type: 'variable.php' },
+					{ startIndex: 6, type: '' },
+					{ startIndex: 7, type: 'delimiter.php' },
+					{ startIndex: 8, type: '' },
+					{ startIndex: 9, type: 'number.php' },
+					{ startIndex: 10, type: 'delimiter.php' }
+				]
+			}
+		],
+
+		// Nowdoc
+		[
+			{
+				line: "<?php $str = <<<'NOWDOC'",
+				tokens: [
+					{ startIndex: 0, type: 'metatag.php' },
+					{ startIndex: 5, type: '' },
+					{ startIndex: 6, type: 'variable.php' },
+					{ startIndex: 10, type: '' },
+					{ startIndex: 11, type: 'delimiter.php' },
+					{ startIndex: 12, type: '' },
+					{ startIndex: 13, type: 'string.heredoc.delimiter' }
+				]
+			},
+			{
+				line: 'Literal $name without interpolation',
+				tokens: [{ startIndex: 0, type: 'string.heredoc' }]
+			},
+			{
+				line: 'NOWDOC;',
+				tokens: [
+					{ startIndex: 0, type: 'string.heredoc.delimiter' },
+					{ startIndex: 6, type: 'delimiter.php' }
+				]
+			}
 		]
 	]
 );
