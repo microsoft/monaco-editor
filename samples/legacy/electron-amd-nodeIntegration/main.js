@@ -1,4 +1,6 @@
 const electron = require('electron');
+const path = require('path');
+const { pathToFileURL } = require('url');
 const app = electron.app;
 const BrowserWindow = electron.BrowserWindow;
 
@@ -15,7 +17,7 @@ function createWindow() {
 			contextIsolation: false
 		}
 	});
-	mainWindow.loadURL(`file://${__dirname}/electron-index.html`);
+	mainWindow.loadURL(pathToFileURL(path.join(__dirname, 'electron-index.html')).href);
 	mainWindow.webContents.openDevTools();
 	mainWindow.on('closed', function () {
 		mainWindow = null;
