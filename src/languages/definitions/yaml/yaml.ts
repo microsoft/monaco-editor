@@ -51,8 +51,13 @@ export const language = <languages.IMonarchLanguage>{
 	numberOctal: /0o[0-7]+/,
 	numberHex: /0x[0-9a-fA-F]+/,
 	numberInfinity: /[+-]?\.(?:inf|Inf|INF)/,
-	numberNaN: /\.(?:nan|Nan|NAN)/,
+	numberNaN: /\.(?:nan|NaN|NAN)/,
 	numberDate: /\d{4}-\d\d-\d\d([Tt ]\d\d:\d\d:\d\d(\.\d+)?(( ?[+-]\d\d?(:\d\d)?)|Z)?)?/,
+
+	// A comment after a plain scalar requires separating whitespace.
+	scalarEnd: /(?=[ \t]*$|[ \t]+#)/,
+	// In flow collections a plain scalar may continue on the next line.
+	flowScalarEnd: /(?=[ \t]*[,\]}]|[ \t]+#)/,
 
 	escapes: /\\(?:[btnfr\\"']|[0-7][0-7]?|[0-3][0-7]{2})/,
 
@@ -77,13 +82,13 @@ export const language = <languages.IMonarchLanguage>{
 			{ include: '@blockStyle' },
 
 			// Numbers
-			[/@numberInteger(?![ \t]*\S+)/, 'number'],
-			[/@numberFloat(?![ \t]*\S+)/, 'number.float'],
-			[/@numberOctal(?![ \t]*\S+)/, 'number.octal'],
-			[/@numberHex(?![ \t]*\S+)/, 'number.hex'],
-			[/@numberInfinity(?![ \t]*\S+)/, 'number.infinity'],
-			[/@numberNaN(?![ \t]*\S+)/, 'number.nan'],
-			[/@numberDate(?![ \t]*\S+)/, 'number.date'],
+			[/@numberInteger@scalarEnd/, 'number'],
+			[/@numberFloat@scalarEnd/, 'number.float'],
+			[/@numberOctal@scalarEnd/, 'number.octal'],
+			[/@numberHex@scalarEnd/, 'number.hex'],
+			[/@numberInfinity@scalarEnd/, 'number.infinity'],
+			[/@numberNaN@scalarEnd/, 'number.nan'],
+			[/@numberDate@scalarEnd/, 'number.date'],
 
 			// Key:Value pair
 			[/(".*?"|'.*?'|[^#'"]*?)([ \t]*)(:)( |$)/, ['type', 'white', 'operators', 'white']],
@@ -92,7 +97,7 @@ export const language = <languages.IMonarchLanguage>{
 
 			// String nodes
 			[
-				/.+?(?=(\s+#|$))/,
+				/.+?@scalarEnd/,
 				{
 					cases: {
 						'@keywords': 'keyword',
@@ -116,8 +121,8 @@ export const language = <languages.IMonarchLanguage>{
 			// Flow Mapping Key:Value delimiter
 			[/:(?= )/, 'operators'],
 
-			// Flow Mapping Key:Value key
-			[/(?:".*?"|'.*?'|[^,\{\[]+?)(?=: )/, 'type'],
+			// A colon in a trailing comment does not start a mapping entry.
+			[/(?:".*?"|'.*?'|(?:(?![ \t]#)[^,\{\[])+?)(?=: )/, 'type'],
 
 			// Start Flow Style
 			{ include: '@flowCollections' },
@@ -126,18 +131,7 @@ export const language = <languages.IMonarchLanguage>{
 			// Scalar Data types
 			{ include: '@tagHandle' },
 			{ include: '@anchor' },
-			{ include: '@flowNumber' },
-
-			// Other value (keyword or string)
-			[
-				/[^\},]+/,
-				{
-					cases: {
-						'@keywords': 'keyword',
-						'@default': 'string'
-					}
-				}
-			]
+			{ include: '@flowPlainScalar' }
 		],
 
 		// Flow Collection: Flow Sequence
@@ -158,18 +152,7 @@ export const language = <languages.IMonarchLanguage>{
 			// Scalar Data types
 			{ include: '@tagHandle' },
 			{ include: '@anchor' },
-			{ include: '@flowNumber' },
-
-			// Other value (keyword or string)
-			[
-				/[^\],]+/,
-				{
-					cases: {
-						'@keywords': 'keyword',
-						'@default': 'string'
-					}
-				}
-			]
+			{ include: '@flowPlainScalar' }
 		],
 
 		// First line of a Block Style
@@ -218,15 +201,23 @@ export const language = <languages.IMonarchLanguage>{
 		// Start Block Scalar
 		blockStyle: [[/[>|][0-9]*[+-]?$/, 'operators', '@multiString']],
 
-		// Numbers in Flow Collections (terminate with ,]})
-		flowNumber: [
-			[/@numberInteger(?=[ \t]*[,\]\}])/, 'number'],
-			[/@numberFloat(?=[ \t]*[,\]\}])/, 'number.float'],
-			[/@numberOctal(?=[ \t]*[,\]\}])/, 'number.octal'],
-			[/@numberHex(?=[ \t]*[,\]\}])/, 'number.hex'],
-			[/@numberInfinity(?=[ \t]*[,\]\}])/, 'number.infinity'],
-			[/@numberNaN(?=[ \t]*[,\]\}])/, 'number.nan'],
-			[/@numberDate(?=[ \t]*[,\]\}])/, 'number.date']
+		flowPlainScalar: [
+			[/@numberInteger@flowScalarEnd/, 'number'],
+			[/@numberFloat@flowScalarEnd/, 'number.float'],
+			[/@numberOctal@flowScalarEnd/, 'number.octal'],
+			[/@numberHex@flowScalarEnd/, 'number.hex'],
+			[/@numberInfinity@flowScalarEnd/, 'number.infinity'],
+			[/@numberNaN@flowScalarEnd/, 'number.nan'],
+			[/@numberDate@flowScalarEnd/, 'number.date'],
+			[
+				/[^,\]}]+?(?:@flowScalarEnd|(?=[ \t]*$))/,
+				{
+					cases: {
+						'@keywords': 'keyword',
+						'@default': 'string'
+					}
+				}
+			]
 		],
 
 		tagHandle: [[/\![^ ]*/, 'tag']],

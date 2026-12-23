@@ -470,9 +470,112 @@ testTokenization('yaml', [
 				{ startIndex: 0, type: 'type.yaml' },
 				{ startIndex: 6, type: 'operators.yaml' },
 				{ startIndex: 7, type: 'white.yaml' },
-				{ startIndex: 8, type: 'string.yaml' },
+				{ startIndex: 8, type: 'number.yaml' },
 				{ startIndex: 9, type: 'white.yaml' },
 				{ startIndex: 10, type: 'comment.yaml' }
+			]
+		}
+	],
+	[
+		{
+			line: '- 3.5\t# seconds',
+			tokens: [
+				{ startIndex: 0, type: 'operators.yaml' },
+				{ startIndex: 1, type: 'white.yaml' },
+				{ startIndex: 2, type: 'number.float.yaml' },
+				{ startIndex: 5, type: 'white.yaml' },
+				{ startIndex: 6, type: 'comment.yaml' }
+			]
+		},
+		{
+			line: '- true \t',
+			tokens: [
+				{ startIndex: 0, type: 'operators.yaml' },
+				{ startIndex: 1, type: 'white.yaml' },
+				{ startIndex: 2, type: 'keyword.yaml' },
+				{ startIndex: 6, type: 'white.yaml' }
+			]
+		},
+		{
+			line: '- 3#tag',
+			tokens: [
+				{ startIndex: 0, type: 'operators.yaml' },
+				{ startIndex: 1, type: 'white.yaml' },
+				{ startIndex: 2, type: 'string.yaml' }
+			]
+		}
+	],
+	[
+		{
+			line: '[3',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.square.yaml' },
+				{ startIndex: 1, type: 'string.yaml' }
+			]
+		},
+		{
+			line: '  apples]',
+			tokens: [
+				{ startIndex: 0, type: 'white.yaml' },
+				{ startIndex: 2, type: 'string.yaml' },
+				{ startIndex: 8, type: 'delimiter.square.yaml' }
+			]
+		}
+	],
+	[
+		{
+			line: '[true , 3 # count',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.square.yaml' },
+				{ startIndex: 1, type: 'keyword.yaml' },
+				{ startIndex: 5, type: 'white.yaml' },
+				{ startIndex: 6, type: 'delimiter.comma.yaml' },
+				{ startIndex: 7, type: 'white.yaml' },
+				{ startIndex: 8, type: 'number.yaml' },
+				{ startIndex: 9, type: 'white.yaml' },
+				{ startIndex: 10, type: 'comment.yaml' }
+			]
+		},
+		{
+			line: '  , null#tag]',
+			tokens: [
+				{ startIndex: 0, type: 'white.yaml' },
+				{ startIndex: 2, type: 'delimiter.comma.yaml' },
+				{ startIndex: 3, type: 'white.yaml' },
+				{ startIndex: 4, type: 'string.yaml' },
+				{ startIndex: 12, type: 'delimiter.square.yaml' }
+			]
+		}
+	],
+	[
+		{
+			line: '{key: false # flag: true',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.bracket.yaml' },
+				{ startIndex: 1, type: 'type.yaml' },
+				{ startIndex: 4, type: 'operators.yaml' },
+				{ startIndex: 5, type: 'white.yaml' },
+				{ startIndex: 6, type: 'keyword.yaml' },
+				{ startIndex: 11, type: 'white.yaml' },
+				{ startIndex: 12, type: 'comment.yaml' }
+			]
+		},
+		{
+			line: '}',
+			tokens: [{ startIndex: 0, type: 'delimiter.bracket.yaml' }]
+		}
+	],
+
+	[
+		{
+			line: '[.NaN, .Nan]',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.square.yaml' },
+				{ startIndex: 1, type: 'number.nan.yaml' },
+				{ startIndex: 5, type: 'delimiter.comma.yaml' },
+				{ startIndex: 6, type: 'white.yaml' },
+				{ startIndex: 7, type: 'string.yaml' },
+				{ startIndex: 11, type: 'delimiter.square.yaml' }
 			]
 		}
 	],
