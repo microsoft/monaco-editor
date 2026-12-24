@@ -98,6 +98,25 @@ testTokenization(
 					{ startIndex: 7, type: '' },
 					{ startIndex: 8, type: 'delimiter.bracket.php' }
 				]
+			},
+			{
+				line: 'function f(#[A] int $x) {}',
+				tokens: [
+					{ startIndex: 0, type: 'keyword.php' },
+					{ startIndex: 8, type: '' },
+					{ startIndex: 9, type: 'identifier.php' },
+					{ startIndex: 10, type: 'delimiter.parenthesis.php' },
+					{ startIndex: 11, type: 'delimiter.array.php' },
+					{ startIndex: 13, type: 'identifier.php' },
+					{ startIndex: 14, type: 'delimiter.array.php' },
+					{ startIndex: 15, type: '' },
+					{ startIndex: 16, type: 'identifier.php' },
+					{ startIndex: 19, type: '' },
+					{ startIndex: 20, type: 'variable.php' },
+					{ startIndex: 22, type: 'delimiter.parenthesis.php' },
+					{ startIndex: 23, type: '' },
+					{ startIndex: 24, type: 'delimiter.bracket.php' }
+				]
 			}
 		],
 
