@@ -363,7 +363,8 @@ export const language = <languages.IMonarchLanguage>{
 				}
 			],
 
-			// brackets
+			// brackets and PHP 8 attribute openers
+			[/#\[/, 'delimiter.array.php'],
 			[/[{}]/, 'delimiter.bracket.php'],
 			[/[\[\]]/, 'delimiter.array.php'],
 			[/[()]/, 'delimiter.parenthesis.php'],
