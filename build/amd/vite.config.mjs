@@ -93,7 +93,9 @@ export default defineConfig(async (args) => {
 							chunk.code = chunk.code.replace(
 								/define\(("[^"]+"),\s*\[([^\]]*)\],\s*\(function\(([^)]*)\)/,
 								(match, id, deps, params) => {
-									if (!deps.includes('"require"')) {
+									// Check the params, not the deps: rollup may bind the "require"
+									// dependency to another name, e.g. require$1.
+									if (!params.split(',').some((param) => param.trim() === 'require')) {
 										const newDeps = deps ? `"require", ${deps}` : '"require"';
 										const newParams = params ? `require, ${params}` : 'require';
 										return `define(${id}, [${newDeps}], (function(${newParams})`;
