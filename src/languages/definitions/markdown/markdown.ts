@@ -142,10 +142,12 @@ export const language = <languages.IMonarchLanguage>{
 			[/@escapes/, 'escape'],
 
 			// various markup
-			[/\b__([^\\_]|@escapes|_(?!_))+__\b/, 'strong'],
-			[/\*\*([^\\*]|@escapes|\*(?!\*))+\*\*/, 'strong'],
-			[/\b_[^_]+_\b/, 'emphasis'],
-			[/\*([^\\*]|@escapes)+\*/, 'emphasis'],
+			// the opening delimiter must not be followed by whitespace and
+			// the closing delimiter must not be preceded by whitespace
+			[/\b__(?!\s)([^\\_]|@escapes|_(?!_))+(?<!\s)__\b/, 'strong'],
+			[/\*\*(?!\**\s)([^\\*]|@escapes|\*(?!\*))+(?<!\s)\*\*/, 'strong'],
+			[/\b_(?!\s)[^_]+(?<!\s)_\b/, 'emphasis'],
+			[/\*(?!\s)([^\\*]|@escapes)+(?<!\s)\*/, 'emphasis'],
 			[/`([^\\`]|@escapes)+`/, 'variable'],
 
 			// links
