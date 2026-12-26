@@ -96,6 +96,52 @@ testTokenization('markdown', [
 		}
 	],
 
+	// longer runs of asterisks: whitespace is checked after the whole run
+	[
+		{
+			line: '***hello***',
+			tokens: [
+				{ startIndex: 0, type: 'strong.md' },
+				{ startIndex: 10, type: '' }
+			]
+		}
+	],
+
+	[
+		{
+			line: '*** hello***',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	[
+		{
+			line: '***hello ***',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	[
+		{
+			line: '*** hello ***',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	[
+		{
+			line: 'x *** hello*** y',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
+	[
+		{
+			line: '**** hello****',
+			tokens: [{ startIndex: 0, type: '' }]
+		}
+	],
+
 	// emphasis
 	[
 		{
