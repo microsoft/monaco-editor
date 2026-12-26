@@ -83,5 +83,27 @@ testTokenization('julia', [
 				{ startIndex: 14, type: 'string.delim.julia' }
 			]
 		}
+	],
+
+	[
+		{
+			line: '"$(isa(x, Foo) && y) tail"',
+			tokens: [
+				{ startIndex: 0, type: 'string.delim.julia' },
+				{ startIndex: 1, type: '' },
+				{ startIndex: 3, type: 'keyword.julia' },
+				{ startIndex: 6, type: 'delimiter.parenthesis.julia' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 10, type: 'type.julia' },
+				{ startIndex: 13, type: 'delimiter.parenthesis.julia' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'source.julia' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'identifier.julia' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'string.julia' },
+				{ startIndex: 25, type: 'string.delim.julia' }
+			]
+		}
 	]
 ]);

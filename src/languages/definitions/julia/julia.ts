@@ -534,6 +534,15 @@ export const language = <languages.IMonarchLanguage>{
 		interpolated_compound: [[/\)/, '', '@pop'], { include: '@interpolated_paren' }],
 
 		interpolated_paren: [
+			// Track the opening parenthesis consumed by root's isa(x, T) rule.
+			[
+				/\b(isa)(\()(@ident\s*,\s*)/,
+				[
+					'keyword',
+					{ token: '@brackets', next: '@interpolated_paren' },
+					{ token: '', next: '@typeanno' }
+				]
+			],
 			// Preserve the symbol rule from root when a call starts with a symbol, e.g. f(:x).
 			[/(\()(\s*:@ident[!?]?)/, ['', { token: 'metatag', next: '@interpolated_paren' }]],
 			[/\(/, '@brackets', '@interpolated_paren'],
