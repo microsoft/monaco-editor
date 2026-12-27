@@ -337,6 +337,38 @@ testTokenization('lean', [
 			]
 		}
 	],
+	// Brackets in comments don't count as attribute brackets
+	[
+		{
+			line: '@[simp /- prefer [ here -/, a/b-c]',
+			tokens: [
+				{ startIndex: 0, type: 'annotation.lean' },
+				{ startIndex: 7, type: 'comment.lean' },
+				{ startIndex: 26, type: 'annotation.lean' }
+			]
+		},
+		{
+			line: 'def',
+			tokens: [{ startIndex: 0, type: 'keyword.def.lean' }]
+		}
+	],
+	[
+		{
+			line: '@[simp, -- [',
+			tokens: [
+				{ startIndex: 0, type: 'annotation.lean' },
+				{ startIndex: 8, type: 'comment.lean' }
+			]
+		},
+		{
+			line: 'ext] def',
+			tokens: [
+				{ startIndex: 0, type: 'annotation.lean' },
+				{ startIndex: 4, type: '' },
+				{ startIndex: 5, type: 'keyword.def.lean' }
+			]
+		}
+	],
 
 	// Literals
 	[

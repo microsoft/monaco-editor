@@ -357,8 +357,9 @@ export const language = <languages.IMonarchLanguage>{
 			[/@symbols/, 'delimiter']
 		],
 
-		whitespace: [
-			[/[ \t\r\n]+/, ''],
+		whitespace: [[/[ \t\r\n]+/, ''], { include: '@comments' }],
+
+		comments: [
 			// `/--` starts a doc comment and `/-!` a module doc comment; plain `/-` a block comment.
 			[/\/-[-!]/, 'comment.doc', '@docComment'],
 			[/\/-/, 'comment', '@comment'],
@@ -381,10 +382,12 @@ export const language = <languages.IMonarchLanguage>{
 		],
 
 		attribute: [
+			{ include: '@comments' },
 			[/\]/, 'annotation', '@pop'],
 			[/\[/, 'annotation', '@push'],
 			[/"/, { token: 'string', next: '@string' }],
-			[/[^\[\]"]+/, 'annotation']
+			[/[^\[\]"\/-]+/, 'annotation'],
+			[/[\/-]/, 'annotation']
 		],
 
 		// Strings may span lines. A backslash at the end of a line is a string gap.
