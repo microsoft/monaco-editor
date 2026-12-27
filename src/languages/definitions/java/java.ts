@@ -225,6 +225,18 @@ export const language = <languages.IMonarchLanguage>{
 			// Java translates Unicode escapes before recognizing comments. An escaped CR/LF ends the comment.
 			[/\\\\/, { cases: { '@eos': { token: 'comment', next: '@pop' }, '@default': 'comment' } }],
 			[/\\u+000[aAdD]/, { token: 'string.escape', next: '@pop' }],
+			// A backslash written as \u005c also counts when pairing backslashes, so consume its pair here.
+			[
+				/\\u+005[cC]\\u+005[cC]/,
+				{ cases: { '@eos': { token: 'string.escape', next: '@pop' }, '@default': 'string.escape' } }
+			],
+			[
+				/(\\u+005[cC])(\\(?!u))/,
+				[
+					'string.escape',
+					{ cases: { '@eos': { token: 'comment', next: '@pop' }, '@default': 'comment' } }
+				]
+			],
 			[
 				/\\u+[0-9a-fA-F]{4}/,
 				{ cases: { '@eos': { token: 'string.escape', next: '@pop' }, '@default': 'string.escape' } }

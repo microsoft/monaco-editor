@@ -111,6 +111,48 @@ testTokenization('java', [
 		}
 	],
 
+	// A \u005c escape yields a backslash that pairs with the next one.
+	[
+		{
+			line: '// \\u005c\\\\u000a int',
+			tokens: [
+				{ startIndex: 0, type: 'comment.java' },
+				{ startIndex: 3, type: 'string.escape.java' },
+				{ startIndex: 9, type: 'comment.java' },
+				{ startIndex: 10, type: 'string.escape.java' },
+				{ startIndex: 16, type: '' },
+				{ startIndex: 17, type: 'keyword.int.java' }
+			]
+		},
+		{
+			line: '// \\\\u000a int',
+			tokens: [{ startIndex: 0, type: 'comment.java' }]
+		}
+	],
+
+	[
+		{
+			line: '// \\u005c\\u005c\\\\u000a int',
+			tokens: [
+				{ startIndex: 0, type: 'comment.java' },
+				{ startIndex: 3, type: 'string.escape.java' },
+				{ startIndex: 15, type: 'comment.java' }
+			]
+		}
+	],
+
+	[
+		{
+			line: '// \\u005c\\',
+			tokens: [
+				{ startIndex: 0, type: 'comment.java' },
+				{ startIndex: 3, type: 'string.escape.java' },
+				{ startIndex: 9, type: 'comment.java' }
+			]
+		},
+		{ line: 'int', tokens: [{ startIndex: 0, type: 'keyword.int.java' }] }
+	],
+
 	[
 		{
 			line: '// ordinary comment',
