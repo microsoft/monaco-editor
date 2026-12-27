@@ -24,6 +24,7 @@ import './elixir/register';
 import './flow9/register';
 import './fsharp/register';
 import './freemarker2/register';
+import './glsl/register';
 import './go/register';
 import './graphql/register';
 import './handlebars/register';
