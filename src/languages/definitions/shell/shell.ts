@@ -161,6 +161,8 @@ export const language = <languages.IMonarchLanguage>{
 
 			{ include: '@whitespace' },
 
+			[/\\./, ''],
+
 			{ include: '@strings' },
 			{ include: '@parameters' },
 			{ include: '@heredoc' },
@@ -192,12 +194,16 @@ export const language = <languages.IMonarchLanguage>{
 			[/"/, 'string', '@dblStringBody']
 		],
 		stringBody: [
-			[/'/, 'string', '@popall'],
-			[/./, 'string']
+			[/'/, 'string', '@pop'],
+			[/[^']+/, 'string']
 		],
 		dblStringBody: [
-			[/"/, 'string', '@popall'],
-			[/./, 'string']
+			[/\\./, 'string.escape'],
+			[/\$\{/, 'variable', '@dblStringParameterBodyCurlyBrace'],
+			[/\$\(/, 'variable', '@parameterBodyParen'],
+			[/"/, 'string', '@pop'],
+			[/[^\\"$]+/, 'string'],
+			[/[$\\]/, 'string']
 		],
 
 		heredoc: [
@@ -217,7 +223,7 @@ export const language = <languages.IMonarchLanguage>{
 			[/\$\d+/, 'variable.predefined'],
 			[/\$\w+/, 'variable'],
 			[/\$[*@#?\-$!0_]/, 'variable'],
-			[/\$'/, 'variable', '@parameterBodyQuote'],
+			[/\$'/, 'variable', '@parameterBodyAnsiQuote'],
 			[/\$"/, 'variable', '@parameterBodyDoubleQuote'],
 			[/\$\(/, 'variable', '@parameterBodyParen'],
 			[/\$\{/, 'variable', '@parameterBodyCurlyBrace']
@@ -227,19 +233,58 @@ export const language = <languages.IMonarchLanguage>{
 			[/[#:%*@\-!_]/, 'delimiter'],
 			[/[']/, 'variable', '@pop']
 		],
-		parameterBodyDoubleQuote: [
-			[/[^#:%*@\-!_"]+/, 'variable'],
+		parameterBodyAnsiQuote: [
+			[/\\./, 'variable'],
+			[/[^#:%*@\-!_'\\]+/, 'variable'],
 			[/[#:%*@\-!_]/, 'delimiter'],
+			[/\\/, 'variable'],
+			[/[']/, 'variable', '@pop']
+		],
+		parameterBodyDoubleQuote: [
+			[/\\./, 'variable'],
+			[/\$\{/, 'variable', '@dblStringParameterBodyCurlyBrace'],
+			[/\$\(/, 'variable', '@parameterBodyParen'],
+			[/[^#:%*@\-!_"\\$]+/, 'variable'],
+			[/[#:%*@\-!_]/, 'delimiter'],
+			[/[$\\]/, 'variable'],
 			[/["]/, 'variable', '@pop']
 		],
 		parameterBodyParen: [
-			[/[^#:%*@\-!_)]+/, 'variable'],
+			[/^\s*#.*$/, 'comment'],
+			[/(\s+)(#.*$)/, ['variable', 'comment']],
+			[/\\./, 'variable'],
+			[/\$\(/, 'variable', '@parameterBodyParen'],
+			[/\(/, 'variable', '@parameterBodyParen'],
+			[/\$\{/, 'variable', '@parameterBodyCurlyBrace'],
+			[/\$'/, 'variable', '@parameterBodyAnsiQuote'],
+			[/"/, 'variable', '@parameterBodyDoubleQuote'],
+			[/'/, 'variable', '@parameterBodyQuote'],
+			[/\s+/, 'variable'],
+			[/[^#:%*@\-!_)'"($\\\s]+/, 'variable'],
 			[/[#:%*@\-!_]/, 'delimiter'],
+			[/[$\\]/, 'variable'],
 			[/[)]/, 'variable', '@pop']
 		],
 		parameterBodyCurlyBrace: [
-			[/[^#:%*@\-!_}]+/, 'variable'],
+			[/\\./, 'variable'],
+			[/\$\{/, 'variable', '@parameterBodyCurlyBrace'],
+			[/\$\(/, 'variable', '@parameterBodyParen'],
+			[/\$'/, 'variable', '@parameterBodyAnsiQuote'],
+			[/"/, 'variable', '@parameterBodyDoubleQuote'],
+			[/'/, 'variable', '@parameterBodyQuote'],
+			[/[^#:%*@\-!_}'"$\\]+/, 'variable'],
 			[/[#:%*@\-!_]/, 'delimiter'],
+			[/[$\\]/, 'variable'],
+			[/[}]/, 'variable', '@pop']
+		],
+		dblStringParameterBodyCurlyBrace: [
+			[/\\./, 'variable'],
+			[/\$\{/, 'variable', '@dblStringParameterBodyCurlyBrace'],
+			[/\$\(/, 'variable', '@parameterBodyParen'],
+			[/"/, 'variable', '@parameterBodyDoubleQuote'],
+			[/[^#:%*@\-!_}"$\\]+/, 'variable'],
+			[/[#:%*@\-!_]/, 'delimiter'],
+			[/[$\\]/, 'variable'],
 			[/[}]/, 'variable', '@pop']
 		]
 	}
