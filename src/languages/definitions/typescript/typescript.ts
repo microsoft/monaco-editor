@@ -228,12 +228,11 @@ export const language = {
 		common: [
 			// `get` and `set` are contextual keywords: they are only keywords
 			// when they introduce an accessor definition, e.g. `get value() {}`.
+			// The accessor name may also be a private identifier (`get #value()`)
+			// or a computed property name (`get [Symbol.toStringTag]()`).
 			// In every other position they are ordinary identifiers, for
 			// example `import get from 'lodash/get'`.
-			[
-				/(get|set)(\s+)(?=[a-zA-Z_$][\w$]*\s*\()/,
-				['keyword', '']
-			],
+			[/(get|set)(\s+)(?=(?:#?[a-zA-Z_$][\w$]*|\[[^\]\r\n]+\])\s*\()/, ['keyword', '']],
 			// identifiers and keywords
 			[
 				/#?[a-z_$][\w$]*/,

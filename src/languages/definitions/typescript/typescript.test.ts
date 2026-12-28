@@ -974,7 +974,7 @@ testTokenization('typescript', [
 	// they introduce an accessor definition.
 	[
 		{
-			line: 'import get from \'lodash/get\';',
+			line: "import get from 'lodash/get';",
 			tokens: [
 				{ startIndex: 0, type: 'keyword.ts' },
 				{ startIndex: 6, type: '' },
@@ -1086,6 +1086,86 @@ testTokenization('typescript', [
 
 	[
 		{
+			line: 'get #value() { return 1; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.ts' },
+				{ startIndex: 10, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'delimiter.bracket.ts' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'keyword.ts' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'number.ts' },
+				{ startIndex: 23, type: 'delimiter.ts' },
+				{ startIndex: 24, type: '' },
+				{ startIndex: 25, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'set #value(v) {}',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.ts' },
+				{ startIndex: 10, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 11, type: 'identifier.ts' },
+				{ startIndex: 12, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get [Symbol.toStringTag]() { return "Box"; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.ts' },
+				{ startIndex: 5, type: 'type.identifier.ts' },
+				{ startIndex: 11, type: 'delimiter.ts' },
+				{ startIndex: 12, type: 'identifier.ts' },
+				{ startIndex: 23, type: 'delimiter.square.ts' },
+				{ startIndex: 24, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 26, type: '' },
+				{ startIndex: 27, type: 'delimiter.bracket.ts' },
+				{ startIndex: 28, type: '' },
+				{ startIndex: 29, type: 'keyword.ts' },
+				{ startIndex: 35, type: '' },
+				{ startIndex: 36, type: 'string.ts' },
+				{ startIndex: 41, type: 'delimiter.ts' },
+				{ startIndex: 42, type: '' },
+				{ startIndex: 43, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'set [key](v) {}',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.ts' },
+				{ startIndex: 5, type: 'identifier.ts' },
+				{ startIndex: 8, type: 'delimiter.square.ts' },
+				{ startIndex: 9, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 10, type: 'identifier.ts' },
+				{ startIndex: 11, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
 			line: 'obj.get();',
 			tokens: [
 				{ startIndex: 0, type: 'identifier.ts' },
@@ -1093,6 +1173,51 @@ testTokenization('typescript', [
 				{ startIndex: 4, type: 'identifier.ts' },
 				{ startIndex: 7, type: 'delimiter.parenthesis.ts' },
 				{ startIndex: 9, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'const o = { get() {}, set(v) {} };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.ts' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'identifier.ts' },
+				{ startIndex: 15, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'delimiter.bracket.ts' },
+				{ startIndex: 20, type: 'delimiter.ts' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'identifier.ts' },
+				{ startIndex: 25, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 26, type: 'identifier.ts' },
+				{ startIndex: 27, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 28, type: '' },
+				{ startIndex: 29, type: 'delimiter.bracket.ts' },
+				{ startIndex: 31, type: '' },
+				{ startIndex: 32, type: 'delimiter.bracket.ts' },
+				{ startIndex: 33, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get[0]();',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.ts' },
+				{ startIndex: 3, type: 'delimiter.square.ts' },
+				{ startIndex: 4, type: 'number.ts' },
+				{ startIndex: 5, type: 'delimiter.square.ts' },
+				{ startIndex: 6, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 8, type: 'delimiter.ts' }
 			]
 		}
 	]
