@@ -1619,5 +1619,402 @@ testTokenization('javascript', [
 				{ startIndex: 15, type: 'delimiter.js' }
 			]
 		}
+	],
+
+	// Member-boundary, computed-accessor and negative regressions.
+
+	// Computed accessor body on the same line.
+	[
+		{
+			line: 'const o = { get [key]() { return "C"; } };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.js' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'keyword.js' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'delimiter.square.js' },
+				{ startIndex: 17, type: 'identifier.js' },
+				{ startIndex: 20, type: 'delimiter.square.js' },
+				{ startIndex: 21, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'delimiter.bracket.js' },
+				{ startIndex: 25, type: '' },
+				{ startIndex: 26, type: 'keyword.js' },
+				{ startIndex: 32, type: '' },
+				{ startIndex: 33, type: 'string.js' },
+				{ startIndex: 36, type: 'delimiter.js' },
+				{ startIndex: 37, type: '' },
+				{ startIndex: 38, type: 'delimiter.bracket.js' },
+				{ startIndex: 39, type: '' },
+				{ startIndex: 40, type: 'delimiter.bracket.js' },
+				{ startIndex: 41, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	// Computed accessor header whose body starts on the next line.
+	[
+		{
+			line: 'class C { get [key]()',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'type.identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'keyword.js' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'delimiter.square.js' },
+				{ startIndex: 15, type: 'identifier.js' },
+				{ startIndex: 18, type: 'delimiter.square.js' },
+				{ startIndex: 19, type: 'delimiter.parenthesis.js' }
+			]
+		},
+		{
+			line: '{',
+			tokens: [{ startIndex: 0, type: 'delimiter.bracket.js' }]
+		}
+	],
+
+	// Computed accessor header whose parameter list starts on the next line.
+	[
+		{
+			line: 'get [key](',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.js' },
+				{ startIndex: 5, type: 'identifier.js' },
+				{ startIndex: 8, type: 'delimiter.square.js' },
+				{ startIndex: 9, type: 'delimiter.parenthesis.js' }
+			]
+		}
+	],
+
+	// Indexed call with a comment before the call parentheses is not an accessor.
+	[
+		{
+			line: 'get[0] /* note */ ();',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.js' },
+				{ startIndex: 3, type: 'delimiter.square.js' },
+				{ startIndex: 4, type: 'number.js' },
+				{ startIndex: 5, type: 'delimiter.square.js' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'comment.js' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 20, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	// Call with a comment before the parentheses is not an accessor.
+	[
+		{
+			line: 'get /* note */ (arg);',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'comment.js' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 16, type: 'identifier.js' },
+				{ startIndex: 19, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 20, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	// A bare `get` in an expression is not a member declaration.
+	[
+		{
+			line: 'const fn = get',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.js' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'delimiter.js' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'identifier.js' }
+			]
+		}
+	],
+
+	// A bare `get[0]` in an expression is not a member declaration.
+	[
+		{
+			line: 'const first = get[0]',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.js' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'delimiter.js' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'identifier.js' },
+				{ startIndex: 17, type: 'delimiter.square.js' },
+				{ startIndex: 18, type: 'number.js' },
+				{ startIndex: 19, type: 'delimiter.square.js' }
+			]
+		}
+	],
+
+	// Imports are not member declarations; `get` and `set` stay identifiers.
+	[
+		{
+			line: 'import {',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'delimiter.bracket.js' }
+			]
+		},
+		{
+			line: '  get,',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'identifier.js' },
+				{ startIndex: 5, type: 'delimiter.js' }
+			]
+		},
+		{
+			line: '  set',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'identifier.js' }
+			]
+		},
+		{
+			line: "} from 'x';",
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.bracket.js' },
+				{ startIndex: 1, type: '' },
+				{ startIndex: 2, type: 'keyword.js' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'string.js' },
+				{ startIndex: 10, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	// `instanceof` after `get` is an operator, not an accessor name.
+	[
+		{
+			line: 'get instanceof(Foo);',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'keyword.js' },
+				{ startIndex: 14, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 15, type: 'type.identifier.js' },
+				{ startIndex: 18, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 19, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	// A computed call in a ternary is not a signature-only accessor.
+	[
+		{
+			line: 'const x = flag ? get[0]() : fallback;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'identifier.js' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'delimiter.js' },
+				{ startIndex: 16, type: '' },
+				{ startIndex: 17, type: 'identifier.js' },
+				{ startIndex: 20, type: 'delimiter.square.js' },
+				{ startIndex: 21, type: 'number.js' },
+				{ startIndex: 22, type: 'delimiter.square.js' },
+				{ startIndex: 23, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 25, type: '' },
+				{ startIndex: 26, type: 'delimiter.js' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'identifier.js' },
+				{ startIndex: 36, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	// Indented computed accessor whose parameter list continues on the next line.
+	[
+		{
+			line: 'class C {',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'type.identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.js' }
+			]
+		},
+		{
+			line: '  get [key](',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'delimiter.square.js' },
+				{ startIndex: 7, type: 'identifier.js' },
+				{ startIndex: 10, type: 'delimiter.square.js' },
+				{ startIndex: 11, type: 'delimiter.parenthesis.js' }
+			]
+		},
+		{
+			line: '    arg,',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 4, type: 'identifier.js' },
+				{ startIndex: 7, type: 'delimiter.js' }
+			]
+		},
+		{
+			line: '  ) {',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.bracket.js' }
+			]
+		},
+		{
+			line: '    return arg;',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 4, type: 'keyword.js' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'identifier.js' },
+				{ startIndex: 14, type: 'delimiter.js' }
+			]
+		},
+		{
+			line: '  }',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'delimiter.bracket.js' }
+			]
+		},
+		{
+			line: '}',
+			tokens: [{ startIndex: 0, type: 'delimiter.bracket.js' }]
+		}
+	],
+
+	// Indented computed accessor whose body starts on the next line.
+	[
+		{
+			line: 'const o = {',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.js' }
+			]
+		},
+		{
+			line: '  get [key]()',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'delimiter.square.js' },
+				{ startIndex: 7, type: 'identifier.js' },
+				{ startIndex: 10, type: 'delimiter.square.js' },
+				{ startIndex: 11, type: 'delimiter.parenthesis.js' }
+			]
+		},
+		{
+			line: '  {',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'delimiter.bracket.js' }
+			]
+		},
+		{
+			line: '    return 1;',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 4, type: 'keyword.js' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'number.js' },
+				{ startIndex: 12, type: 'delimiter.js' }
+			]
+		},
+		{
+			line: '  }',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'delimiter.bracket.js' }
+			]
+		},
+		{
+			line: '};',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.bracket.js' },
+				{ startIndex: 1, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	// Export specifier list; `get` and `set` stay identifiers.
+	[
+		{
+			line: 'export { get, set };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'delimiter.bracket.js' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'identifier.js' },
+				{ startIndex: 12, type: 'delimiter.js' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'identifier.js' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'delimiter.bracket.js' },
+				{ startIndex: 19, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	// Import specifier list; `get` and `set` stay identifiers.
+	[
+		{
+			line: "import { get, set } from 'x';",
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'delimiter.bracket.js' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'identifier.js' },
+				{ startIndex: 12, type: 'delimiter.js' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'identifier.js' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'delimiter.bracket.js' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'keyword.js' },
+				{ startIndex: 24, type: '' },
+				{ startIndex: 25, type: 'string.js' },
+				{ startIndex: 28, type: 'delimiter.js' }
+			]
+		}
 	]
 ]);

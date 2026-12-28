@@ -1664,5 +1664,570 @@ testTokenization('typescript', [
 				{ startIndex: 33, type: 'delimiter.bracket.ts' }
 			]
 		}
+	],
+
+	// Member-boundary, computed-accessor and negative regressions.
+
+	// Computed accessor with a literal return type.
+	[
+		{
+			line: 'get [key](): "C" { return "C"; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.ts' },
+				{ startIndex: 5, type: 'identifier.ts' },
+				{ startIndex: 8, type: 'delimiter.square.ts' },
+				{ startIndex: 9, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 11, type: 'delimiter.ts' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'string.ts' },
+				{ startIndex: 16, type: '' },
+				{ startIndex: 17, type: 'delimiter.bracket.ts' },
+				{ startIndex: 18, type: '' },
+				{ startIndex: 19, type: 'keyword.ts' },
+				{ startIndex: 25, type: '' },
+				{ startIndex: 26, type: 'string.ts' },
+				{ startIndex: 29, type: 'delimiter.ts' },
+				{ startIndex: 30, type: '' },
+				{ startIndex: 31, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	// Computed accessor header whose body starts on the next line.
+	[
+		{
+			line: 'class C { get [key]()',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'type.identifier.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'keyword.ts' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'delimiter.square.ts' },
+				{ startIndex: 15, type: 'identifier.ts' },
+				{ startIndex: 18, type: 'delimiter.square.ts' },
+				{ startIndex: 19, type: 'delimiter.parenthesis.ts' }
+			]
+		},
+		{
+			line: '{',
+			tokens: [{ startIndex: 0, type: 'delimiter.bracket.ts' }]
+		}
+	],
+
+	// Computed accessor header whose parameter list starts on the next line.
+	[
+		{
+			line: 'get [key](',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.ts' },
+				{ startIndex: 5, type: 'identifier.ts' },
+				{ startIndex: 8, type: 'delimiter.square.ts' },
+				{ startIndex: 9, type: 'delimiter.parenthesis.ts' }
+			]
+		}
+	],
+
+	// Indexed call with a comment before the call parentheses is not an accessor.
+	[
+		{
+			line: 'get[0] /* note */ ();',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.ts' },
+				{ startIndex: 3, type: 'delimiter.square.ts' },
+				{ startIndex: 4, type: 'number.ts' },
+				{ startIndex: 5, type: 'delimiter.square.ts' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'comment.ts' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 20, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	// Call with a comment before the parentheses is not an accessor.
+	[
+		{
+			line: 'get /* note */ (arg);',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'comment.ts' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 16, type: 'identifier.ts' },
+				{ startIndex: 19, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 20, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	// A bare `get` in an expression is not a member declaration.
+	[
+		{
+			line: 'const fn = get',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.ts' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'delimiter.ts' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'identifier.ts' }
+			]
+		}
+	],
+
+	// A bare `get[0]` in an expression is not a member declaration.
+	[
+		{
+			line: 'const first = get[0]',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.ts' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'delimiter.ts' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'identifier.ts' },
+				{ startIndex: 17, type: 'delimiter.square.ts' },
+				{ startIndex: 18, type: 'number.ts' },
+				{ startIndex: 19, type: 'delimiter.square.ts' }
+			]
+		}
+	],
+
+	// Imports are not member declarations; `get` and `set` stay identifiers.
+	[
+		{
+			line: 'import {',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'delimiter.bracket.ts' }
+			]
+		},
+		{
+			line: '  get,',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'identifier.ts' },
+				{ startIndex: 5, type: 'delimiter.ts' }
+			]
+		},
+		{
+			line: '  set',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'identifier.ts' }
+			]
+		},
+		{
+			line: "} from 'x';",
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.bracket.ts' },
+				{ startIndex: 1, type: '' },
+				{ startIndex: 2, type: 'keyword.ts' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'string.ts' },
+				{ startIndex: 10, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	// `instanceof` after `get` is an operator, not an accessor name.
+	[
+		{
+			line: 'get instanceof(Foo);',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'keyword.ts' },
+				{ startIndex: 14, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 15, type: 'type.identifier.ts' },
+				{ startIndex: 18, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 19, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	// A computed call in a ternary is not a signature-only accessor.
+	[
+		{
+			line: 'const x = flag ? get[0]() : fallback;',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'identifier.ts' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'delimiter.ts' },
+				{ startIndex: 16, type: '' },
+				{ startIndex: 17, type: 'identifier.ts' },
+				{ startIndex: 20, type: 'delimiter.square.ts' },
+				{ startIndex: 21, type: 'number.ts' },
+				{ startIndex: 22, type: 'delimiter.square.ts' },
+				{ startIndex: 23, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 25, type: '' },
+				{ startIndex: 26, type: 'delimiter.ts' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'identifier.ts' },
+				{ startIndex: 36, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	// Computed accessor signature in an interface.
+	[
+		{
+			line: 'interface I { get [Symbol.toStringTag](): string; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'type.identifier.ts' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'delimiter.bracket.ts' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'keyword.ts' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'delimiter.square.ts' },
+				{ startIndex: 19, type: 'type.identifier.ts' },
+				{ startIndex: 25, type: 'delimiter.ts' },
+				{ startIndex: 26, type: 'identifier.ts' },
+				{ startIndex: 37, type: 'delimiter.square.ts' },
+				{ startIndex: 38, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 40, type: 'delimiter.ts' },
+				{ startIndex: 41, type: '' },
+				{ startIndex: 42, type: 'keyword.ts' },
+				{ startIndex: 48, type: 'delimiter.ts' },
+				{ startIndex: 49, type: '' },
+				{ startIndex: 50, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	// Computed accessor with an object return type.
+	[
+		{
+			line: 'get [key](): { a: number } { return { a: 1 }; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.ts' },
+				{ startIndex: 5, type: 'identifier.ts' },
+				{ startIndex: 8, type: 'delimiter.square.ts' },
+				{ startIndex: 9, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 11, type: 'delimiter.ts' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'delimiter.bracket.ts' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'identifier.ts' },
+				{ startIndex: 16, type: 'delimiter.ts' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'keyword.ts' },
+				{ startIndex: 24, type: '' },
+				{ startIndex: 25, type: 'delimiter.bracket.ts' },
+				{ startIndex: 26, type: '' },
+				{ startIndex: 27, type: 'delimiter.bracket.ts' },
+				{ startIndex: 28, type: '' },
+				{ startIndex: 29, type: 'keyword.ts' },
+				{ startIndex: 35, type: '' },
+				{ startIndex: 36, type: 'delimiter.bracket.ts' },
+				{ startIndex: 37, type: '' },
+				{ startIndex: 38, type: 'identifier.ts' },
+				{ startIndex: 39, type: 'delimiter.ts' },
+				{ startIndex: 40, type: '' },
+				{ startIndex: 41, type: 'number.ts' },
+				{ startIndex: 42, type: '' },
+				{ startIndex: 43, type: 'delimiter.bracket.ts' },
+				{ startIndex: 44, type: 'delimiter.ts' },
+				{ startIndex: 45, type: '' },
+				{ startIndex: 46, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	// Accessor signatures on the same line after `{` and `;`.
+	[
+		{
+			line: 'interface I { get a(): string; get b(): string }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'type.identifier.ts' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'delimiter.bracket.ts' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'keyword.ts' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'identifier.ts' },
+				{ startIndex: 19, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 21, type: 'delimiter.ts' },
+				{ startIndex: 22, type: '' },
+				{ startIndex: 23, type: 'keyword.ts' },
+				{ startIndex: 29, type: 'delimiter.ts' },
+				{ startIndex: 30, type: '' },
+				{ startIndex: 31, type: 'keyword.ts' },
+				{ startIndex: 34, type: '' },
+				{ startIndex: 35, type: 'identifier.ts' },
+				{ startIndex: 36, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 38, type: 'delimiter.ts' },
+				{ startIndex: 39, type: '' },
+				{ startIndex: 40, type: 'keyword.ts' },
+				{ startIndex: 46, type: '' },
+				{ startIndex: 47, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	// Indented computed accessor whose parameter list and return type continue on the next lines.
+	[
+		{
+			line: 'interface I {',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'type.identifier.ts' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'delimiter.bracket.ts' }
+			]
+		},
+		{
+			line: '  get [Symbol.toStringTag](): string;',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'delimiter.square.ts' },
+				{ startIndex: 7, type: 'type.identifier.ts' },
+				{ startIndex: 13, type: 'delimiter.ts' },
+				{ startIndex: 14, type: 'identifier.ts' },
+				{ startIndex: 25, type: 'delimiter.square.ts' },
+				{ startIndex: 26, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 28, type: 'delimiter.ts' },
+				{ startIndex: 29, type: '' },
+				{ startIndex: 30, type: 'keyword.ts' },
+				{ startIndex: 36, type: 'delimiter.ts' }
+			]
+		},
+		{
+			line: '  get [key](',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'delimiter.square.ts' },
+				{ startIndex: 7, type: 'identifier.ts' },
+				{ startIndex: 10, type: 'delimiter.square.ts' },
+				{ startIndex: 11, type: 'delimiter.parenthesis.ts' }
+			]
+		},
+		{
+			line: '    arg: string,',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 4, type: 'identifier.ts' },
+				{ startIndex: 7, type: 'delimiter.ts' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'keyword.ts' },
+				{ startIndex: 15, type: 'delimiter.ts' }
+			]
+		},
+		{
+			line: '  ): "C";',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 3, type: 'delimiter.ts' },
+				{ startIndex: 4, type: '' },
+				{ startIndex: 5, type: 'string.ts' },
+				{ startIndex: 8, type: 'delimiter.ts' }
+			]
+		},
+		{
+			line: '}',
+			tokens: [{ startIndex: 0, type: 'delimiter.bracket.ts' }]
+		}
+	],
+
+	// Computed accessor signature whose return type continues on the next line.
+	[
+		{
+			line: 'interface I {',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'type.identifier.ts' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'delimiter.bracket.ts' }
+			]
+		},
+		{
+			line: '  get [key]():',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'delimiter.square.ts' },
+				{ startIndex: 7, type: 'identifier.ts' },
+				{ startIndex: 10, type: 'delimiter.square.ts' },
+				{ startIndex: 11, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 13, type: 'delimiter.ts' }
+			]
+		},
+		{
+			line: '    | "A"',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 4, type: 'delimiter.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'string.ts' }
+			]
+		},
+		{
+			line: '    | "B";',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 4, type: 'delimiter.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'string.ts' },
+				{ startIndex: 9, type: 'delimiter.ts' }
+			]
+		},
+		{
+			line: '}',
+			tokens: [{ startIndex: 0, type: 'delimiter.bracket.ts' }]
+		}
+	],
+
+	// Indented computed accessor whose object return type and body continue on the next line.
+	[
+		{
+			line: 'const o = {',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.ts' }
+			]
+		},
+		{
+			line: '  get [key](): { a: number }',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'delimiter.square.ts' },
+				{ startIndex: 7, type: 'identifier.ts' },
+				{ startIndex: 10, type: 'delimiter.square.ts' },
+				{ startIndex: 11, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 13, type: 'delimiter.ts' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'delimiter.bracket.ts' },
+				{ startIndex: 16, type: '' },
+				{ startIndex: 17, type: 'identifier.ts' },
+				{ startIndex: 18, type: 'delimiter.ts' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'keyword.ts' },
+				{ startIndex: 26, type: '' },
+				{ startIndex: 27, type: 'delimiter.bracket.ts' }
+			]
+		},
+		{
+			line: '  {',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'delimiter.bracket.ts' }
+			]
+		},
+		{
+			line: '    return { a: 1 };',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 4, type: 'keyword.ts' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'delimiter.bracket.ts' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'identifier.ts' },
+				{ startIndex: 14, type: 'delimiter.ts' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'number.ts' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'delimiter.bracket.ts' },
+				{ startIndex: 19, type: 'delimiter.ts' }
+			]
+		},
+		{
+			line: '  }',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'delimiter.bracket.ts' }
+			]
+		},
+		{
+			line: '};',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.bracket.ts' },
+				{ startIndex: 1, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	// Export specifier list; `get` and `set` stay identifiers.
+	[
+		{
+			line: 'export { get, set };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'delimiter.bracket.ts' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'identifier.ts' },
+				{ startIndex: 12, type: 'delimiter.ts' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'identifier.ts' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'delimiter.bracket.ts' },
+				{ startIndex: 19, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	// Import specifier list; `get` and `set` stay identifiers.
+	[
+		{
+			line: "import { get, set } from 'x';",
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 6, type: '' },
+				{ startIndex: 7, type: 'delimiter.bracket.ts' },
+				{ startIndex: 8, type: '' },
+				{ startIndex: 9, type: 'identifier.ts' },
+				{ startIndex: 12, type: 'delimiter.ts' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'identifier.ts' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'delimiter.bracket.ts' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'keyword.ts' },
+				{ startIndex: 24, type: '' },
+				{ startIndex: 25, type: 'string.ts' },
+				{ startIndex: 28, type: 'delimiter.ts' }
+			]
+		}
 	]
 ]);
