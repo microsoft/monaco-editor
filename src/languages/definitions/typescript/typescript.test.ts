@@ -1220,5 +1220,449 @@ testTokenization('typescript', [
 				{ startIndex: 8, type: 'delimiter.ts' }
 			]
 		}
+	],
+
+	[
+		{
+			line: 'const o = { get "x-y"() { return 1; }, set 0(v) {}, get café() { return 1; } };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.ts' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'keyword.ts' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'string.ts' },
+				{ startIndex: 21, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'delimiter.bracket.ts' },
+				{ startIndex: 25, type: '' },
+				{ startIndex: 26, type: 'keyword.ts' },
+				{ startIndex: 32, type: '' },
+				{ startIndex: 33, type: 'number.ts' },
+				{ startIndex: 34, type: 'delimiter.ts' },
+				{ startIndex: 35, type: '' },
+				{ startIndex: 36, type: 'delimiter.bracket.ts' },
+				{ startIndex: 37, type: 'delimiter.ts' },
+				{ startIndex: 38, type: '' },
+				{ startIndex: 39, type: 'keyword.ts' },
+				{ startIndex: 42, type: '' },
+				{ startIndex: 43, type: 'number.ts' },
+				{ startIndex: 44, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 45, type: 'identifier.ts' },
+				{ startIndex: 46, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 47, type: '' },
+				{ startIndex: 48, type: 'delimiter.bracket.ts' },
+				{ startIndex: 50, type: 'delimiter.ts' },
+				{ startIndex: 51, type: '' },
+				{ startIndex: 52, type: 'keyword.ts' },
+				{ startIndex: 55, type: '' },
+				{ startIndex: 56, type: 'identifier.ts' },
+				{ startIndex: 60, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 62, type: '' },
+				{ startIndex: 63, type: 'delimiter.bracket.ts' },
+				{ startIndex: 64, type: '' },
+				{ startIndex: 65, type: 'keyword.ts' },
+				{ startIndex: 71, type: '' },
+				{ startIndex: 72, type: 'number.ts' },
+				{ startIndex: 73, type: 'delimiter.ts' },
+				{ startIndex: 74, type: '' },
+				{ startIndex: 75, type: 'delimiter.bracket.ts' },
+				{ startIndex: 76, type: '' },
+				{ startIndex: 77, type: 'delimiter.bracket.ts' },
+				{ startIndex: 78, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'const o = { get "value"() { return 1; }, set "value"(v) {} };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.ts' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'keyword.ts' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'string.ts' },
+				{ startIndex: 23, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 25, type: '' },
+				{ startIndex: 26, type: 'delimiter.bracket.ts' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'keyword.ts' },
+				{ startIndex: 34, type: '' },
+				{ startIndex: 35, type: 'number.ts' },
+				{ startIndex: 36, type: 'delimiter.ts' },
+				{ startIndex: 37, type: '' },
+				{ startIndex: 38, type: 'delimiter.bracket.ts' },
+				{ startIndex: 39, type: 'delimiter.ts' },
+				{ startIndex: 40, type: '' },
+				{ startIndex: 41, type: 'keyword.ts' },
+				{ startIndex: 44, type: '' },
+				{ startIndex: 45, type: 'string.ts' },
+				{ startIndex: 52, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 53, type: 'identifier.ts' },
+				{ startIndex: 54, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 55, type: '' },
+				{ startIndex: 56, type: 'delimiter.bracket.ts' },
+				{ startIndex: 58, type: '' },
+				{ startIndex: 59, type: 'delimiter.bracket.ts' },
+				{ startIndex: 60, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'const o = { get 0() { return 1; }, set 0(v) {} };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.ts' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'keyword.ts' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'number.ts' },
+				{ startIndex: 17, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'delimiter.bracket.ts' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'keyword.ts' },
+				{ startIndex: 28, type: '' },
+				{ startIndex: 29, type: 'number.ts' },
+				{ startIndex: 30, type: 'delimiter.ts' },
+				{ startIndex: 31, type: '' },
+				{ startIndex: 32, type: 'delimiter.bracket.ts' },
+				{ startIndex: 33, type: 'delimiter.ts' },
+				{ startIndex: 34, type: '' },
+				{ startIndex: 35, type: 'keyword.ts' },
+				{ startIndex: 38, type: '' },
+				{ startIndex: 39, type: 'number.ts' },
+				{ startIndex: 40, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 41, type: 'identifier.ts' },
+				{ startIndex: 42, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 43, type: '' },
+				{ startIndex: 44, type: 'delimiter.bracket.ts' },
+				{ startIndex: 46, type: '' },
+				{ startIndex: 47, type: 'delimiter.bracket.ts' },
+				{ startIndex: 48, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get [0]();',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.ts' },
+				{ startIndex: 5, type: 'number.ts' },
+				{ startIndex: 6, type: 'delimiter.square.ts' },
+				{ startIndex: 7, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 9, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'class A { get[0]() { return 1; } }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'type.identifier.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'keyword.ts' },
+				{ startIndex: 13, type: 'delimiter.square.ts' },
+				{ startIndex: 14, type: 'number.ts' },
+				{ startIndex: 15, type: 'delimiter.square.ts' },
+				{ startIndex: 16, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 18, type: '' },
+				{ startIndex: 19, type: 'delimiter.bracket.ts' },
+				{ startIndex: 20, type: '' },
+				{ startIndex: 21, type: 'keyword.ts' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'number.ts' },
+				{ startIndex: 29, type: 'delimiter.ts' },
+				{ startIndex: 30, type: '' },
+				{ startIndex: 31, type: 'delimiter.bracket.ts' },
+				{ startIndex: 32, type: '' },
+				{ startIndex: 33, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'class B { get [0]() { return 1; } }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'type.identifier.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'keyword.ts' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'delimiter.square.ts' },
+				{ startIndex: 15, type: 'number.ts' },
+				{ startIndex: 16, type: 'delimiter.square.ts' },
+				{ startIndex: 17, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'delimiter.bracket.ts' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'keyword.ts' },
+				{ startIndex: 28, type: '' },
+				{ startIndex: 29, type: 'number.ts' },
+				{ startIndex: 30, type: 'delimiter.ts' },
+				{ startIndex: 31, type: '' },
+				{ startIndex: 32, type: 'delimiter.bracket.ts' },
+				{ startIndex: 33, type: '' },
+				{ startIndex: 34, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'class C { get#value() { return 1; } }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'type.identifier.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'keyword.ts' },
+				{ startIndex: 13, type: 'identifier.ts' },
+				{ startIndex: 19, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'delimiter.bracket.ts' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'keyword.ts' },
+				{ startIndex: 30, type: '' },
+				{ startIndex: 31, type: 'number.ts' },
+				{ startIndex: 32, type: 'delimiter.ts' },
+				{ startIndex: 33, type: '' },
+				{ startIndex: 34, type: 'delimiter.bracket.ts' },
+				{ startIndex: 35, type: '' },
+				{ startIndex: 36, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get /* note */ value() {}',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'comment.ts' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'identifier.ts' },
+				{ startIndex: 20, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 22, type: '' },
+				{ startIndex: 23, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get value /* note */ () {}',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'comment.ts' },
+				{ startIndex: 20, type: '' },
+				{ startIndex: 21, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get',
+			tokens: [{ startIndex: 0, type: 'keyword.ts' }]
+		},
+		{
+			line: 'value() {}',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.ts' },
+				{ startIndex: 5, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get value',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.ts' }
+			]
+		},
+		{
+			line: '() {}',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 2, type: '' },
+				{ startIndex: 3, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get /* note */',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'comment.ts' }
+			]
+		},
+		{
+			line: 'value() {}',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.ts' },
+				{ startIndex: 5, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get value /* note */',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.ts' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'comment.ts' }
+			]
+		},
+		{
+			line: '() {}',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 2, type: '' },
+				{ startIndex: 3, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get[key]() { return 1; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: 'delimiter.square.ts' },
+				{ startIndex: 4, type: 'identifier.ts' },
+				{ startIndex: 7, type: 'delimiter.square.ts' },
+				{ startIndex: 8, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'delimiter.bracket.ts' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'keyword.ts' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'number.ts' },
+				{ startIndex: 21, type: 'delimiter.ts' },
+				{ startIndex: 22, type: '' },
+				{ startIndex: 23, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get [keys[0]]() { return 1; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.ts' },
+				{ startIndex: 5, type: 'identifier.ts' },
+				{ startIndex: 9, type: 'delimiter.square.ts' },
+				{ startIndex: 10, type: 'number.ts' },
+				{ startIndex: 11, type: 'delimiter.square.ts' },
+				{ startIndex: 13, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'delimiter.bracket.ts' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'keyword.ts' },
+				{ startIndex: 24, type: '' },
+				{ startIndex: 25, type: 'number.ts' },
+				{ startIndex: 26, type: 'delimiter.ts' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'delimiter.bracket.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get [keys[0]]();',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.ts' },
+				{ startIndex: 5, type: 'identifier.ts' },
+				{ startIndex: 9, type: 'delimiter.square.ts' },
+				{ startIndex: 10, type: 'number.ts' },
+				{ startIndex: 11, type: 'delimiter.square.ts' },
+				{ startIndex: 13, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 15, type: 'delimiter.ts' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get [key](): string { return ""; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.ts' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.ts' },
+				{ startIndex: 5, type: 'identifier.ts' },
+				{ startIndex: 8, type: 'delimiter.square.ts' },
+				{ startIndex: 9, type: 'delimiter.parenthesis.ts' },
+				{ startIndex: 11, type: 'delimiter.ts' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'keyword.ts' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'delimiter.bracket.ts' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'keyword.ts' },
+				{ startIndex: 28, type: '' },
+				{ startIndex: 29, type: 'string.ts' },
+				{ startIndex: 31, type: 'delimiter.ts' },
+				{ startIndex: 32, type: '' },
+				{ startIndex: 33, type: 'delimiter.bracket.ts' }
+			]
+		}
 	]
 ]);

@@ -74,17 +74,80 @@ export const conf: languages.LanguageConfiguration = {
 	}
 };
 
+const blockComment = /\/\*.*?\*\//;
+const stringLiteral = /"(?:[^"\\\r\n]|\\.)*"|'(?:[^'\\\r\n]|\\.)*'/;
+const templateLiteral = /`(?:[^`\\]|\\.)*`/;
+// Built with RegExp so the Unicode flag does not conflict with the ES5 target.
+const identifierName = new RegExp('[$_\\p{ID_Start}][$\\u200C\\u200D\\p{ID_Continue}]*', 'u');
+const privateIdentifier = new RegExp('#[$_\\p{ID_Start}][$\\u200C\\u200D\\p{ID_Continue}]*', 'u');
+const numericLiteral =
+	/(?:0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|0[bB][01](?:_?[01])*|0[oO][0-7](?:_?[0-7])*|(?:\d(?:_?\d)*(?:\.(?:\d(?:_?\d)*)?)?|\.\d(?:_?\d)*)(?:[eE][+-]?\d(?:_?\d)*)?)n?/;
+
+const trivia = `(?:[ \\t]|${blockComment.source})`;
+const triviaStar = `(?:${trivia})*`;
+const triviaPlus = `(?:${trivia})+`;
+
+function balanced(open: string, close: string, depth: number): string {
+	const openEscaped = '\\' + open;
+	const closeEscaped = '\\' + close;
+	const atom = `(?:[^${openEscaped}${closeEscaped}"'\\x60\\\\/]|\\/(?![*\\\\/])|${stringLiteral.source}|${templateLiteral.source}|${blockComment.source})`;
+	let inner = `${atom}*`;
+	for (let i = 0; i < depth; i++) {
+		inner = `(?:${atom}|${openEscaped}${inner}${closeEscaped})*`;
+	}
+	return `${openEscaped}${inner}${closeEscaped}`;
+}
+
+const computedName = balanced('[', ']', 2);
+const parameterList = balanced('(', ')', 2);
+const nonComputedNameBoundary = `(?:${triviaPlus}(?:${identifierName.source}|${numericLiteral.source})|${triviaStar}(?:${privateIdentifier.source}|${stringLiteral.source}))`;
+const typeName = `${identifierName.source}(?:${triviaStar}\\.${triviaStar}${identifierName.source})*`;
+const typeArguments = `<[^<>{};\\r\\n]*>`;
+const returnType = `(?:${triviaStar}:${triviaStar}${typeName}(?:${triviaStar}[|&]${triviaStar}${typeName})*(?:${triviaStar}${typeArguments})?(?:${triviaStar}\\[${triviaStar}\\])*)`;
+const trailingLineEnd = `(?:${trivia}|\\/\\*.*|\\/\\/.*)*$`;
+
+// `get`/`set` are accessor keywords when followed by a property name and a
+// parameter list. A non-computed name followed by `(` can only be an accessor,
+// while a computed name is only an accessor when its parameter list is
+// followed by a TypeScript return type and/or a body; otherwise `get [0]()`
+// is an indexed call.
+// Comments are only inspected by the lookahead and are still tokenized as
+// comments. Because Monarch tokenizes line by line, the line-end rules
+// speculatively keep accessor headers highlighted when the name or parameter
+// list continues on the next line.
+const nonComputedAccessorRegex = new RegExp(
+	`(get|set)(?=${nonComputedNameBoundary}${triviaStar}\\()`,
+	'u'
+);
+const computedAccessorRegex = new RegExp(
+	`(get|set)(?=${triviaStar}${computedName}${triviaStar}${parameterList}${triviaStar}(?:${returnType}${triviaStar})?\\{)`,
+	'u'
+);
+const accessorAtLineEndRegex = new RegExp(
+	`(get|set)(?=${nonComputedNameBoundary}${trailingLineEnd})`,
+	'u'
+);
+const computedAccessorAtLineEndRegex = new RegExp(
+	`(get|set)(?=${triviaStar}${computedName}${trailingLineEnd})`,
+	'u'
+);
+const accessorPrefixAtLineEndRegex = new RegExp(
+	`(get|set)(?=${triviaStar}(?:\\/\\*.*|\\/\\/.*)*$)`,
+	'u'
+);
+
 export const language = {
 	// Set defaultToken to invalid to see what you do not tokenize yet
 	defaultToken: 'invalid',
 	tokenPostfix: '.ts',
+	unicode: true,
 
 	keywords: [
 		// Should match the keys of textToKeywordObj in
 		// https://github.com/microsoft/TypeScript/blob/master/src/compiler/scanner.ts
 		// `get` and `set` are deliberately not listed: they are contextual
 		// keywords, only highlighted when they introduce an accessor
-		// definition. See the `accessor` rule in the tokenizer below.
+		// definition. See the accessor rules in the tokenizer below.
 		'abstract',
 		'any',
 		'as',
@@ -228,14 +291,20 @@ export const language = {
 		common: [
 			// `get` and `set` are contextual keywords: they are only keywords
 			// when they introduce an accessor definition, e.g. `get value() {}`.
-			// The accessor name may also be a private identifier (`get #value()`)
-			// or a computed property name (`get [Symbol.toStringTag]()`).
+			// The accessor name may be an identifier (including Unicode names),
+			// a private identifier (`get #value()`), a string or numeric literal
+			// (`get "x-y"()`, `set 0(v)`), or a computed property name
+			// (`get [Symbol.toStringTag]()`).
 			// In every other position they are ordinary identifiers, for
-			// example `import get from 'lodash/get'`.
-			[/(get|set)(\s+)(?=(?:#?[a-zA-Z_$][\w$]*|\[[^\]\r\n]+\])\s*\()/, ['keyword', '']],
+			// example `import get from 'lodash/get'`, `get()` or `get[0]()`.
+			[nonComputedAccessorRegex, 'keyword'],
+			[computedAccessorRegex, 'keyword'],
+			[accessorAtLineEndRegex, 'keyword'],
+			[computedAccessorAtLineEndRegex, 'keyword'],
+			[accessorPrefixAtLineEndRegex, 'keyword'],
 			// identifiers and keywords
 			[
-				/#?[a-z_$][\w$]*/,
+				new RegExp('#?[a-z_$][$\\u200C\\u200D\\p{ID_Continue}]*', 'u'),
 				{
 					cases: {
 						'@keywords': 'keyword',
@@ -243,7 +312,8 @@ export const language = {
 					}
 				}
 			],
-			[/[A-Z][\w\$]*/, 'type.identifier'], // to show class names nicely
+			[new RegExp('[A-Z][$\\u200C\\u200D\\p{ID_Continue}]*', 'u'), 'type.identifier'], // to show class names nicely
+			[new RegExp('#?[$_\\p{ID_Start}][$\\u200C\\u200D\\p{ID_Continue}]*', 'u'), 'identifier'],
 			// [/[A-Z][\w\$]*/, 'identifier'],
 
 			// whitespace

@@ -1201,5 +1201,423 @@ testTokenization('javascript', [
 				{ startIndex: 20, type: 'delimiter.js' }
 			]
 		}
+	],
+
+	[
+		{
+			line: 'const o = { get "x-y"() { return 1; }, set 0(v) {}, get café() { return 1; } };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.js' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'keyword.js' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'string.js' },
+				{ startIndex: 21, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'delimiter.bracket.js' },
+				{ startIndex: 25, type: '' },
+				{ startIndex: 26, type: 'keyword.js' },
+				{ startIndex: 32, type: '' },
+				{ startIndex: 33, type: 'number.js' },
+				{ startIndex: 34, type: 'delimiter.js' },
+				{ startIndex: 35, type: '' },
+				{ startIndex: 36, type: 'delimiter.bracket.js' },
+				{ startIndex: 37, type: 'delimiter.js' },
+				{ startIndex: 38, type: '' },
+				{ startIndex: 39, type: 'keyword.js' },
+				{ startIndex: 42, type: '' },
+				{ startIndex: 43, type: 'number.js' },
+				{ startIndex: 44, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 45, type: 'identifier.js' },
+				{ startIndex: 46, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 47, type: '' },
+				{ startIndex: 48, type: 'delimiter.bracket.js' },
+				{ startIndex: 50, type: 'delimiter.js' },
+				{ startIndex: 51, type: '' },
+				{ startIndex: 52, type: 'keyword.js' },
+				{ startIndex: 55, type: '' },
+				{ startIndex: 56, type: 'identifier.js' },
+				{ startIndex: 60, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 62, type: '' },
+				{ startIndex: 63, type: 'delimiter.bracket.js' },
+				{ startIndex: 64, type: '' },
+				{ startIndex: 65, type: 'keyword.js' },
+				{ startIndex: 71, type: '' },
+				{ startIndex: 72, type: 'number.js' },
+				{ startIndex: 73, type: 'delimiter.js' },
+				{ startIndex: 74, type: '' },
+				{ startIndex: 75, type: 'delimiter.bracket.js' },
+				{ startIndex: 76, type: '' },
+				{ startIndex: 77, type: 'delimiter.bracket.js' },
+				{ startIndex: 78, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'const o = { get "value"() { return 1; }, set "value"(v) {} };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.js' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'keyword.js' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'string.js' },
+				{ startIndex: 23, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 25, type: '' },
+				{ startIndex: 26, type: 'delimiter.bracket.js' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'keyword.js' },
+				{ startIndex: 34, type: '' },
+				{ startIndex: 35, type: 'number.js' },
+				{ startIndex: 36, type: 'delimiter.js' },
+				{ startIndex: 37, type: '' },
+				{ startIndex: 38, type: 'delimiter.bracket.js' },
+				{ startIndex: 39, type: 'delimiter.js' },
+				{ startIndex: 40, type: '' },
+				{ startIndex: 41, type: 'keyword.js' },
+				{ startIndex: 44, type: '' },
+				{ startIndex: 45, type: 'string.js' },
+				{ startIndex: 52, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 53, type: 'identifier.js' },
+				{ startIndex: 54, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 55, type: '' },
+				{ startIndex: 56, type: 'delimiter.bracket.js' },
+				{ startIndex: 58, type: '' },
+				{ startIndex: 59, type: 'delimiter.bracket.js' },
+				{ startIndex: 60, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'const o = { get 0() { return 1; }, set 0(v) {} };',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'delimiter.bracket.js' },
+				{ startIndex: 11, type: '' },
+				{ startIndex: 12, type: 'keyword.js' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'number.js' },
+				{ startIndex: 17, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'delimiter.bracket.js' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'keyword.js' },
+				{ startIndex: 28, type: '' },
+				{ startIndex: 29, type: 'number.js' },
+				{ startIndex: 30, type: 'delimiter.js' },
+				{ startIndex: 31, type: '' },
+				{ startIndex: 32, type: 'delimiter.bracket.js' },
+				{ startIndex: 33, type: 'delimiter.js' },
+				{ startIndex: 34, type: '' },
+				{ startIndex: 35, type: 'keyword.js' },
+				{ startIndex: 38, type: '' },
+				{ startIndex: 39, type: 'number.js' },
+				{ startIndex: 40, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 41, type: 'identifier.js' },
+				{ startIndex: 42, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 43, type: '' },
+				{ startIndex: 44, type: 'delimiter.bracket.js' },
+				{ startIndex: 46, type: '' },
+				{ startIndex: 47, type: 'delimiter.bracket.js' },
+				{ startIndex: 48, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get [0]();',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.js' },
+				{ startIndex: 5, type: 'number.js' },
+				{ startIndex: 6, type: 'delimiter.square.js' },
+				{ startIndex: 7, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 9, type: 'delimiter.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'class A { get[0]() { return 1; } }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'type.identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'keyword.js' },
+				{ startIndex: 13, type: 'delimiter.square.js' },
+				{ startIndex: 14, type: 'number.js' },
+				{ startIndex: 15, type: 'delimiter.square.js' },
+				{ startIndex: 16, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 18, type: '' },
+				{ startIndex: 19, type: 'delimiter.bracket.js' },
+				{ startIndex: 20, type: '' },
+				{ startIndex: 21, type: 'keyword.js' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'number.js' },
+				{ startIndex: 29, type: 'delimiter.js' },
+				{ startIndex: 30, type: '' },
+				{ startIndex: 31, type: 'delimiter.bracket.js' },
+				{ startIndex: 32, type: '' },
+				{ startIndex: 33, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'class B { get [0]() { return 1; } }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'type.identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'keyword.js' },
+				{ startIndex: 13, type: '' },
+				{ startIndex: 14, type: 'delimiter.square.js' },
+				{ startIndex: 15, type: 'number.js' },
+				{ startIndex: 16, type: 'delimiter.square.js' },
+				{ startIndex: 17, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'delimiter.bracket.js' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'keyword.js' },
+				{ startIndex: 28, type: '' },
+				{ startIndex: 29, type: 'number.js' },
+				{ startIndex: 30, type: 'delimiter.js' },
+				{ startIndex: 31, type: '' },
+				{ startIndex: 32, type: 'delimiter.bracket.js' },
+				{ startIndex: 33, type: '' },
+				{ startIndex: 34, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'class C { get#value() { return 1; } }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 6, type: 'type.identifier.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'keyword.js' },
+				{ startIndex: 13, type: 'identifier.js' },
+				{ startIndex: 19, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 21, type: '' },
+				{ startIndex: 22, type: 'delimiter.bracket.js' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'keyword.js' },
+				{ startIndex: 30, type: '' },
+				{ startIndex: 31, type: 'number.js' },
+				{ startIndex: 32, type: 'delimiter.js' },
+				{ startIndex: 33, type: '' },
+				{ startIndex: 34, type: 'delimiter.bracket.js' },
+				{ startIndex: 35, type: '' },
+				{ startIndex: 36, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get /* note */ value() {}',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'comment.js' },
+				{ startIndex: 14, type: '' },
+				{ startIndex: 15, type: 'identifier.js' },
+				{ startIndex: 20, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 22, type: '' },
+				{ startIndex: 23, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get value /* note */ () {}',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'comment.js' },
+				{ startIndex: 20, type: '' },
+				{ startIndex: 21, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 23, type: '' },
+				{ startIndex: 24, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get',
+			tokens: [{ startIndex: 0, type: 'keyword.js' }]
+		},
+		{
+			line: 'value() {}',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.js' },
+				{ startIndex: 5, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get value',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.js' }
+			]
+		},
+		{
+			line: '() {}',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 2, type: '' },
+				{ startIndex: 3, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get /* note */',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'comment.js' }
+			]
+		},
+		{
+			line: 'value() {}',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.js' },
+				{ startIndex: 5, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get value /* note */',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'identifier.js' },
+				{ startIndex: 9, type: '' },
+				{ startIndex: 10, type: 'comment.js' }
+			]
+		},
+		{
+			line: '() {}',
+			tokens: [
+				{ startIndex: 0, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 2, type: '' },
+				{ startIndex: 3, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get[key]() { return 1; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 3, type: 'delimiter.square.js' },
+				{ startIndex: 4, type: 'identifier.js' },
+				{ startIndex: 7, type: 'delimiter.square.js' },
+				{ startIndex: 8, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'delimiter.bracket.js' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'keyword.js' },
+				{ startIndex: 19, type: '' },
+				{ startIndex: 20, type: 'number.js' },
+				{ startIndex: 21, type: 'delimiter.js' },
+				{ startIndex: 22, type: '' },
+				{ startIndex: 23, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get [keys[0]]() { return 1; }',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.js' },
+				{ startIndex: 5, type: 'identifier.js' },
+				{ startIndex: 9, type: 'delimiter.square.js' },
+				{ startIndex: 10, type: 'number.js' },
+				{ startIndex: 11, type: 'delimiter.square.js' },
+				{ startIndex: 13, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 15, type: '' },
+				{ startIndex: 16, type: 'delimiter.bracket.js' },
+				{ startIndex: 17, type: '' },
+				{ startIndex: 18, type: 'keyword.js' },
+				{ startIndex: 24, type: '' },
+				{ startIndex: 25, type: 'number.js' },
+				{ startIndex: 26, type: 'delimiter.js' },
+				{ startIndex: 27, type: '' },
+				{ startIndex: 28, type: 'delimiter.bracket.js' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'get [keys[0]]();',
+			tokens: [
+				{ startIndex: 0, type: 'identifier.js' },
+				{ startIndex: 3, type: '' },
+				{ startIndex: 4, type: 'delimiter.square.js' },
+				{ startIndex: 5, type: 'identifier.js' },
+				{ startIndex: 9, type: 'delimiter.square.js' },
+				{ startIndex: 10, type: 'number.js' },
+				{ startIndex: 11, type: 'delimiter.square.js' },
+				{ startIndex: 13, type: 'delimiter.parenthesis.js' },
+				{ startIndex: 15, type: 'delimiter.js' }
+			]
+		}
 	]
 ]);
