@@ -415,5 +415,181 @@ testTokenization('shell', [
 				{ startIndex: 5, type: 'keyword.shell' }
 			]
 		}
+	],
+
+	// Escaped characters inside command substitution, parameter expansion, ANSI-C quoting, and root
+	[
+		{
+			line: 'A=$(printf \\()',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 1, type: 'delimiter.shell' },
+				{ startIndex: 2, type: 'variable.shell' }
+			]
+		},
+		{
+			line: 'export B=ok',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.shell' },
+				{ startIndex: 6, type: 'white.shell' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.shell' },
+				{ startIndex: 9, type: '' }
+			]
+		}
+	],
+
+	[
+		{
+			line: "A=$(printf \\) \\\\ \\\" \\' '\\' $'\\'')",
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 1, type: 'delimiter.shell' },
+				{ startIndex: 2, type: 'variable.shell' }
+			]
+		},
+		{
+			line: 'export B=ok',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.shell' },
+				{ startIndex: 6, type: 'white.shell' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.shell' },
+				{ startIndex: 9, type: '' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'A=${VAR:-\\}}',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 1, type: 'delimiter.shell' },
+				{ startIndex: 2, type: 'variable.shell' },
+				{ startIndex: 7, type: 'delimiter.shell' },
+				{ startIndex: 9, type: 'variable.shell' }
+			]
+		},
+		{
+			line: 'VALUE="${VALUE#\\"}"',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 5, type: 'delimiter.shell' },
+				{ startIndex: 6, type: 'string.shell' },
+				{ startIndex: 7, type: 'variable.shell' },
+				{ startIndex: 14, type: 'delimiter.shell' },
+				{ startIndex: 15, type: 'variable.shell' },
+				{ startIndex: 18, type: 'string.shell' }
+			]
+		},
+		{
+			line: 'X="${VAR:-don\'t}"',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 1, type: 'delimiter.shell' },
+				{ startIndex: 2, type: 'string.shell' },
+				{ startIndex: 3, type: 'variable.shell' },
+				{ startIndex: 8, type: 'delimiter.shell' },
+				{ startIndex: 10, type: 'variable.shell' },
+				{ startIndex: 16, type: 'string.shell' }
+			]
+		},
+		{
+			line: 'export B=ok',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.shell' },
+				{ startIndex: 6, type: 'white.shell' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.shell' },
+				{ startIndex: 9, type: '' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'echo \\"hello\\" \\\'world\\\'',
+			tokens: [
+				{ startIndex: 0, type: 'type.identifier.shell' },
+				{ startIndex: 4, type: 'white.shell' },
+				{ startIndex: 5, type: '' },
+				{ startIndex: 14, type: 'white.shell' },
+				{ startIndex: 15, type: '' }
+			]
+		},
+		{
+			line: 'export B=ok',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.shell' },
+				{ startIndex: 6, type: 'white.shell' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.shell' },
+				{ startIndex: 9, type: '' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'A=$(',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 1, type: 'delimiter.shell' },
+				{ startIndex: 2, type: 'variable.shell' }
+			]
+		},
+		{
+			line: "  # don't break (",
+			tokens: [{ startIndex: 0, type: 'comment.shell' }]
+		},
+		{
+			line: '  echo foo#bar # inline (',
+			tokens: [
+				{ startIndex: 0, type: 'variable.shell' },
+				{ startIndex: 10, type: 'delimiter.shell' },
+				{ startIndex: 11, type: 'variable.shell' },
+				{ startIndex: 15, type: 'comment.shell' }
+			]
+		},
+		{
+			line: ')',
+			tokens: [{ startIndex: 0, type: 'variable.shell' }]
+		},
+		{
+			line: 'export B=ok',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.shell' },
+				{ startIndex: 6, type: 'white.shell' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.shell' },
+				{ startIndex: 9, type: '' }
+			]
+		}
+	],
+
+	[
+		{
+			line: 'A="hello \\',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 1, type: 'delimiter.shell' },
+				{ startIndex: 2, type: 'string.shell' }
+			]
+		},
+		{
+			line: 'world"',
+			tokens: [{ startIndex: 0, type: 'string.shell' }]
+		},
+		{
+			line: 'export B=ok',
+			tokens: [
+				{ startIndex: 0, type: 'keyword.shell' },
+				{ startIndex: 6, type: 'white.shell' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'delimiter.shell' },
+				{ startIndex: 9, type: '' }
+			]
+		}
 	]
 ]);
