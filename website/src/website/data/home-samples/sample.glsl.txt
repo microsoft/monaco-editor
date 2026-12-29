@@ -1,0 +1,42 @@
+#version 300 es
+precision highp float;
+
+#define MAX_STEPS 64
+#define EPSILON 1e-3
+
+uniform vec2 resolution;
+uniform float time;
+uniform sampler2D palette;
+
+in vec2 uv;
+layout(location = 0) out vec4 color;
+
+struct Sphere {
+	vec3 center;
+	float radius;
+};
+
+/* Signed distance from a point to the surface of the sphere */
+float sphereDistance(vec3 point, const Sphere sphere) {
+	return length(point - sphere.center) - sphere.radius;
+}
+
+void main() {
+	vec2 screen = (2.0 * gl_FragCoord.xy - resolution) / min(resolution.x, resolution.y);
+	vec3 direction = normalize(vec3(screen, -1.5));
+	Sphere sphere = Sphere(vec3(sin(time), 0.0, -4.0), 1.0);
+
+	// March along the ray until it is close enough to the sphere
+	float depth = 0.0;
+	for (int i = 0; i < MAX_STEPS; i++) {
+		float step = sphereDistance(direction * depth, sphere);
+		if (step < EPSILON) {
+			vec3 normal = normalize(direction * depth - sphere.center);
+			float light = max(dot(normal, vec3(0.577)), 0.1);
+			color = vec4(light * texture(palette, uv).rgb, 1.0);
+			return;
+		}
+		depth += step;
+	}
+	discard;
+}
