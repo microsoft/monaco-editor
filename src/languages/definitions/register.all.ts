@@ -40,6 +40,7 @@ import './lua/register';
 import './liquid/register';
 import './m3/register';
 import './markdown/register';
+import './matlab/register';
 import './mdx/register';
 import './mips/register';
 import './msdax/register';
