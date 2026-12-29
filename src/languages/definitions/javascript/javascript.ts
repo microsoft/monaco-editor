@@ -12,8 +12,12 @@ export const language = <languages.IMonarchLanguage>{
 	// Set defaultToken to invalid to see what you do not tokenize yet
 	defaultToken: 'invalid',
 	tokenPostfix: '.js',
+	unicode: true,
 
 	keywords: [
+		// `get` and `set` are deliberately not listed: they are contextual
+		// keywords, only highlighted when they introduce an accessor
+		// definition. See the accessor rules in the shared tokenizer.
 		'break',
 		'case',
 		'catch',
@@ -33,7 +37,6 @@ export const language = <languages.IMonarchLanguage>{
 		'for',
 		'from',
 		'function',
-		'get',
 		'if',
 		'import',
 		'in',
@@ -42,7 +45,6 @@ export const language = <languages.IMonarchLanguage>{
 		'new',
 		'null',
 		'return',
-		'set',
 		'static',
 		'super',
 		'switch',
