@@ -1,0 +1,30 @@
+%{
+Fit a line to noisy samples and
+report how well it matches them.
+%}
+x = linspace(0, 2*pi, 50)';
+y = 1.5 .* x + 0.1 * randn(size(x));
+[slope, residual] = fitLine(x, y);
+
+if residual < 1e-3
+    disp('It''s a perfect fit');
+else
+    fprintf("slope = %.2f, residual = %g\n", ...
+        slope, residual);
+end
+
+results = struct('name', 'line', 'values', [x'; y']);
+square = @(t) t.^2;
+plot(x, square(results.values(2, :)), 'r--');
+
+function [slope, residual] = fitLine(x, y)
+    arguments
+        x (:,1) double
+        y (:,1) double {mustBeFinite}
+    end
+
+    A = [x, ones(size(x))];
+    coeffs = (A' * A) \ (A' * y); % normal equations
+    slope = coeffs(1);
+    residual = norm(A * coeffs - y);
+end
