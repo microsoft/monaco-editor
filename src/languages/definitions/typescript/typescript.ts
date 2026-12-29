@@ -83,9 +83,52 @@ const privateIdentifier = new RegExp('#[$_\\p{ID_Start}][$\\u200C\\u200D\\p{ID_C
 const numericLiteral =
 	/(?:0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|0[bB][01](?:_?[01])*|0[oO][0-7](?:_?[0-7])*|(?:\d(?:_?\d)*(?:\.(?:\d(?:_?\d)*)?)?|\.\d(?:_?\d)*)(?:[eE][+-]?\d(?:_?\d)*)?)n?/;
 
-const trivia = `(?:[ \\t]|${blockComment.source})`;
-const triviaStar = `(?:${trivia})*`;
-const triviaPlus = `(?:${trivia})+`;
+// Consume comments and spaces deterministically: an iteration always starts
+// with a completed comment, so a failed lookahead cannot split the same
+// comment sequence in many ways.
+const inlineTrivia = `[ \\t]*(?:${blockComment.source}[ \\t]*)*`;
+const lineEnd = `${inlineTrivia}(?:\\/\\/[^\\r\\n]*)?$`;
+// Operators that cannot end a statement, so the next line continues the
+// current class member or interface member. Bare `<`, `>`, `>>`, etc. are
+// deliberately excluded because they close generic argument lists instead.
+const continuationOperators = [
+	'===',
+	'!==',
+	'**=',
+	'=>',
+	'==',
+	'!=',
+	'<=',
+	'>=',
+	'+=',
+	'-=',
+	'*=',
+	'/=',
+	'%=',
+	'&=',
+	'|=',
+	'^=',
+	'**',
+	'&&',
+	'||',
+	'??',
+	'=',
+	'+',
+	'-',
+	'*',
+	'/',
+	'%',
+	'?',
+	':',
+	'&',
+	'|',
+	'^'
+];
+const continuationOperatorRegex = new RegExp(
+	`(?:${continuationOperators
+		.map((op) => op.split('').map(escapeLiteral).join(''))
+		.join('|')})(?=${lineEnd})`
+);
 
 function escapeLiteral(char: string): string {
 	return '\\^$.*+?()[]{}|/'.indexOf(char) !== -1 ? '\\' + char : char;
@@ -104,95 +147,43 @@ function balanced(open: string, close: string, depth: number): string {
 
 const computedName = balanced('[', ']', 2);
 const parameterList = balanced('(', ')', 2);
-const parenAtom = `(?:[^()"'\\x60\\\\/]|\\/(?![*\\\\/])|${stringLiteral.source}|${templateLiteral.source}|${blockComment.source}|\\/\\/[^\\r\\n]*|\\([^()]*\\))`;
-const unclosedParameterList = `\\((?:${parenAtom})*`;
-const nonOperatorName = `(?!(?:instanceof|in|as|satisfies|of)(?![$\\u200C\\u200D\\p{ID_Continue}]))${identifierName.source}`;
-const nonComputedNameBoundary = `(?:${triviaPlus}(?:${identifierName.source}|${numericLiteral.source})|${triviaStar}(?:${privateIdentifier.source}|${stringLiteral.source}))`;
-const speculativeNonComputedNameBoundary = `(?:${triviaPlus}(?:${nonOperatorName}|${numericLiteral.source})|${triviaStar}(?:${privateIdentifier.source}|${stringLiteral.source}))`;
+const notIdentifierContinue = `(?![$\\u200C\\u200D\\p{ID_Continue}])`;
+const nonOperatorName = `(?!(?:instanceof|in|as|satisfies|of)${notIdentifierContinue})${identifierName.source}`;
+const nameBoundary = `(?:(?=[ \\t]|\\/\\*)${inlineTrivia}(?:${nonOperatorName}|${numericLiteral.source})|${inlineTrivia}(?:${privateIdentifier.source}|${stringLiteral.source}))`;
 
-// A return type is only inspected by a lookahead; it never changes how the type
-// itself is tokenized. Keep the common TypeScript type forms accepted here
-// (literals, references, generics, arrays, object/tuple/function types and
-// unions/intersections) without trying to be a complete TypeScript parser.
-const typeAtom = `(?:${identifierName.source}|${stringLiteral.source}|${templateLiteral.source}|${numericLiteral.source})`;
-const typeArguments = `<[^<>]*(?:<[^<>]*(?:<[^<>]*>[^<>]*)*>[^<>]*)*>`;
-const indexedType = `\\[[^\\[\\]{}\\r\\n]*\\]`;
-const typeSuffix = `(?:${triviaStar}${typeArguments})?(?:${triviaStar}${indexedType})*`;
-const bareTypeName = `${typeAtom}(?:${triviaStar}\\.${triviaStar}${typeAtom})*`;
-const objectType = balanced('{', '}', 2);
-const typePrefix = `(?:(?:keyof|typeof|readonly|unique|infer|new|abstract)${triviaPlus})?`;
-const simpleReturnType = `(?:${objectType}|${computedName}|${bareTypeName})${typeSuffix}`;
-const parenthesizedOrFunction = `${parameterList}(?:${triviaStar}=>${triviaStar}${typePrefix}${simpleReturnType})?`;
-const typeCore = `(?:${objectType}|${computedName}|${parenthesizedOrFunction}|${bareTypeName})`;
-const typePrimary = `${typePrefix}${typeCore}${typeSuffix}`;
-const typeExpression = `[|&]?${triviaStar}${typePrimary}(?:${triviaStar}[|&]${triviaStar}${typePrimary})*`;
-const typeAnnotation = `:${triviaStar}${typeExpression}`;
-const afterParameters = `${triviaStar}(?:${typeAnnotation}${triviaStar})?`;
-
-// Completed comments are matched deterministically so failed lookaheads cannot
-// backtrack across adjacent comments. After the last real token on a line only
-// whitespace, completed comments, or one unfinished comment may remain.
-const trailingLineEnd = `(?:${trivia})*(?:\\/\\/[^\\r\\n]*|\\/\\*(?:[^*]|\\*(?!\\/))*)?$`;
-const signatureEnd = `[;,\\}]`;
-const afterParamsLineEnd = `(?:${trailingLineEnd}|${triviaStar}:${triviaStar}(?:${typeExpression}${trailingLineEnd}|[^;{}]*$))`;
-const nonComputedMemberSuffix = `(?:${trailingLineEnd}|${speculativeNonComputedNameBoundary}(?:${trailingLineEnd}|${triviaStar}${parameterList}(?:${afterParameters}${signatureEnd}|${afterParamsLineEnd})|${triviaStar}${unclosedParameterList}$))`;
-const computedMemberSuffix = `(?:${trailingLineEnd}|${triviaStar}${computedName}(?:${trailingLineEnd}|${triviaStar}${parameterList}(?:${afterParamsLineEnd}|${triviaStar}:${triviaStar}${typeExpression}${triviaStar}${signatureEnd})|${triviaStar}${unclosedParameterList}$))`;
-
-// `get`/`set` are accessor keywords when followed by a property name and a
-// parameter list. A non-computed name followed by `(` can only be an accessor,
-// while a computed name is only an accessor when its parameter list is
-// followed by a TypeScript return type and/or a body; otherwise `get [0]()`
-// is an indexed call.
-// Comments are only inspected by the lookahead and are still tokenized as
-// comments. Because Monarch tokenizes line by line, member-boundary rules
-// (line start, or after `{`, `}`, `;` or `,`) speculatively keep accessor
-// headers highlighted when the name, parameters, or body continue on the next
-// line. Signature-only declarations are also limited to those member
-// boundaries so ternary/expression forms such as
-// `flag ? get[0]() : fallback` are not treated as declarations.
+// A non-computed accessor is unambiguous as soon as its name and opening `(`
+// are present, or when the name is the last token on the line. Nothing after
+// `(` needs to be inspected: parameters, return types and bodies may use any
+// valid TypeScript syntax or continue on later lines.
 const nonComputedAccessorRegex = new RegExp(
-	`(get|set)(?=${nonComputedNameBoundary}${triviaStar}${parameterList}${afterParameters}\\{)`,
-	'u'
-);
-const computedAccessorRegex = new RegExp(
-	`(get|set)(?=${triviaStar}${computedName}${triviaStar}${parameterList}${afterParameters}\\{)`,
-	'u'
-);
-const lineStartNonComputedRegex = new RegExp(
-	`^([ \\t]*)(get|set)(?=${nonComputedMemberSuffix})`,
-	'u'
-);
-const lineStartComputedRegex = new RegExp(`^([ \\t]*)(get|set)(?=${computedMemberSuffix})`, 'u');
-const delimiterNonComputedRegex = new RegExp(
-	`([;,])([ \\t]*)(get|set)(?=${nonComputedMemberSuffix})`,
-	'u'
-);
-const delimiterComputedRegex = new RegExp(
-	`([;,])([ \\t]*)(get|set)(?=${computedMemberSuffix})`,
-	'u'
-);
-const openBraceNonComputedRegex = new RegExp(
-	`(\\{)([ \\t]*)(get|set)(?=${nonComputedMemberSuffix})`,
-	'u'
-);
-const openBraceComputedRegex = new RegExp(
-	`(\\{)([ \\t]*)(get|set)(?=${computedMemberSuffix})`,
-	'u'
-);
-const closeBraceNonComputedRegex = new RegExp(
-	`(\\})([ \\t]*)(get|set)(?=${nonComputedMemberSuffix})`,
-	'u'
-);
-const closeBraceComputedRegex = new RegExp(
-	`(\\})([ \\t]*)(get|set)(?=${computedMemberSuffix})`,
+	`(get|set)(?=${nameBoundary}(?:${inlineTrivia}\\(|${lineEnd}))`,
 	'u'
 );
 
-// Import/export specifier lists are member-like comma-separated lists, but
-// accessor declarations cannot appear in them. Track their braces so a final
-// `set` or `get` before `}` stays an identifier.
-const importClauseStartRegex = new RegExp(
-	`(?:import|export)(?=[ \\t]+(?:type[ \\t]+)?(?:${identifierName.source}[ \\t]*,[ \\t]*)?\\{)`,
+// A computed accessor outside a class/interface member context is only
+// recognized when a same-line body directly follows its parameter list.
+// Return types, split headers and bodyless signatures for computed accessors
+// are handled by the member state below instead of being guessed from
+// trailing syntax that ordinary expressions can also contain.
+const computedBodyAccessorRegex = new RegExp(
+	`(get|set)(?=${inlineTrivia}${computedName}${inlineTrivia}${parameterList}${inlineTrivia}\\{)`,
+	'u'
+);
+
+// Inside a user-written class or interface body, member state supplies the
+// context that computed names otherwise lack, so no parameter list, return
+// type or body lookahead is needed there.
+const memberAccessorName = `(?:${nameBoundary}|${inlineTrivia}${computedName})`;
+const memberAccessorRegex = new RegExp(
+	`(get|set)(?=${memberAccessorName}(?:${inlineTrivia}\\(|${lineEnd}))`,
+	'u'
+);
+const modifierRegex = new RegExp(
+	`(?:public|private|protected|static|abstract|override|declare|readonly)${notIdentifierContinue}`,
+	'u'
+);
+const classStartRegex = new RegExp(
+	`(?:class(?=(?:(?=[ \\t]|\\/\\*)${inlineTrivia}(?:\\{|extends${notIdentifierContinue}|<|[$_\\p{ID_Start}])|\\{|<))|interface(?=(?=[ \\t]|\\/\\*)${inlineTrivia}[$_\\p{ID_Start}]))`,
 	'u'
 );
 
@@ -346,30 +337,139 @@ export const language = {
 
 	// The main tokenizer for our languages
 	tokenizer: {
-		root: [
-			// A member can start right after a brace on the same line. Match the
-			// brace and accessor keyword together so the brace keeps its token
-			// type and the lookahead can inspect the rest of the member header.
-			[openBraceNonComputedRegex, ['delimiter.bracket', '', 'keyword']],
-			[openBraceComputedRegex, ['delimiter.bracket', '', 'keyword']],
-			[closeBraceNonComputedRegex, ['delimiter.bracket', '', 'keyword']],
-			[closeBraceComputedRegex, ['delimiter.bracket', '', 'keyword']],
-			[/[{}]/, 'delimiter.bracket'],
-			// `import { ... }` / `export { ... }` enter a state where accessor
-			// rules are disabled until the closing brace.
-			[importClauseStartRegex, { token: 'keyword', next: '@importClause' }],
+		root: [{ include: 'declarations' }, { include: 'common' }],
+
+		declarations: [[classStartRegex, { token: 'keyword', next: '@classHeader' }]],
+
+		// A class/interface body has its own small stack. `memberStart` is the
+		// only place where computed accessors are recognized from declaration
+		// context instead of from a same-line body. Nested braces push `block`
+		// and return to a new member through `memberAfterBlock`.
+		// Only a top-level `{` opens the body; braces in generic constraints,
+		// type arguments and extends expressions belong to the header.
+		classHeader: [
+			[/\{/, { token: 'delimiter.bracket', switchTo: '@memberStart' }],
+			[/</, { token: '@brackets', next: '@classHeaderAngle' }],
+			[/\(/, { token: '@brackets', next: '@classHeaderParen' }],
+			[/\[/, { token: '@brackets', next: '@classHeaderBracket' }],
 			{ include: 'common' }
 		],
 
-		// Import/export specifier lists cannot contain accessor declarations.
-		// Keep their braces in dedicated states so a final `set` or `get` in a
-		// multiline list cannot match the member-boundary rules in `common`.
-		importClause: [
-			[/\{/, { token: 'delimiter.bracket', switchTo: '@importSpecifiers' }],
-			{ include: 'base' }
+		classHeaderAngle: [
+			[/</, { token: '@brackets', next: '@classHeaderAngle' }],
+			[/>/, { token: '@brackets', next: '@pop' }],
+			[/\{/, { token: 'delimiter.bracket', next: '@classHeaderTypeBlock' }],
+			{ include: 'common' }
 		],
 
-		importSpecifiers: [[/\}/, { token: 'delimiter.bracket', next: '@pop' }], { include: 'base' }],
+		classHeaderTypeBlock: [
+			[/\{/, { token: 'delimiter.bracket', next: '@classHeaderTypeBlock' }],
+			[/\}/, { token: 'delimiter.bracket', next: '@pop' }],
+			{ include: 'common' }
+		],
+
+		classHeaderParen: [
+			[/\(/, { token: '@brackets', next: '@classHeaderParen' }],
+			[/\)/, { token: '@brackets', next: '@pop' }],
+			{ include: 'common' }
+		],
+
+		classHeaderBracket: [
+			[/\[/, { token: '@brackets', next: '@classHeaderBracket' }],
+			[/\]/, { token: '@brackets', next: '@pop' }],
+			{ include: 'common' }
+		],
+
+		memberStart: [
+			{ include: '@whitespace' },
+			[
+				modifierRegex,
+				{
+					cases: {
+						'@keywords': 'keyword',
+						'@default': 'identifier'
+					}
+				}
+			],
+			[memberAccessorRegex, { token: 'keyword', switchTo: '@memberRest' }],
+			[/(?=[^\s])/, { token: '', switchTo: '@memberRest' }]
+		],
+
+		memberRest: [
+			// Interface members and class fields can be separated by a newline
+			// alone, so a new line inside the body starts a new member. These
+			// anchored rules only run at the beginning of a line; parenthesized,
+			// bracketed and operator-continued lines stay in their own states.
+			[/^[ \t]+/, { token: '', switchTo: '@memberStart' }],
+			[
+				new RegExp(`^${modifierRegex.source}`),
+				{
+					cases: {
+						'@keywords': { token: 'keyword', switchTo: '@memberStart' },
+						'@default': { token: 'identifier', switchTo: '@memberStart' }
+					}
+				}
+			],
+			[new RegExp(`^${memberAccessorRegex.source}`), { token: 'keyword' }],
+			[/(?=\{)/, { token: '', switchTo: '@memberAfterBlock' }],
+			[/\}/, { token: 'delimiter.bracket', next: '@pop' }],
+			[/;/, { token: 'delimiter', switchTo: '@memberStart' }],
+			[continuationOperatorRegex, { token: 'delimiter', switchTo: '@memberContinued' }],
+			[/\(/, { token: 'delimiter.parenthesis', next: '@memberParen' }],
+			[/\[/, { token: 'delimiter.square', next: '@memberBracket' }],
+			{ include: 'declarations' },
+			{ include: 'common' }
+		],
+
+		memberParen: [
+			[/\(/, { token: 'delimiter.parenthesis', next: '@memberParen' }],
+			[/\)/, { token: 'delimiter.parenthesis', next: '@pop' }],
+			[/\[/, { token: 'delimiter.square', next: '@memberBracket' }],
+			{ include: 'declarations' },
+			{ include: 'common' }
+		],
+
+		memberBracket: [
+			[/\[/, { token: 'delimiter.square', next: '@memberBracket' }],
+			[/\]/, { token: 'delimiter.square', next: '@pop' }],
+			[/\(/, { token: 'delimiter.parenthesis', next: '@memberParen' }],
+			{ include: 'declarations' },
+			{ include: 'common' }
+		],
+
+		// A member line ending in an operator continues on the next line. Consume
+		// its indentation and return to `memberRest` mid-line so the rest of the
+		// expression is tokenized as ordinary code. Unindented continuation lines
+		// stay in this state until a brace or semicolon restores the normal member
+		// state, and braces opened here are balanced before a closing class brace.
+		memberContinued: [
+			[/^[ \t]+/, { token: '', switchTo: '@memberRest' }],
+			[continuationOperatorRegex, { token: 'delimiter', switchTo: '@memberContinued' }],
+			[/;/, { token: 'delimiter', switchTo: '@memberStart' }],
+			[/\{/, { token: 'delimiter.bracket', next: '@memberContinuedBrace' }],
+			[/\}/, { token: 'delimiter.bracket', next: '@pop' }],
+			{ include: 'declarations' },
+			{ include: 'common' }
+		],
+
+		memberContinuedBrace: [
+			[/\{/, { token: 'delimiter.bracket', next: '@memberContinuedBrace' }],
+			[/\}/, { token: 'delimiter.bracket', next: '@pop' }],
+			{ include: 'declarations' },
+			{ include: 'common' }
+		],
+
+		memberAfterBlock: [
+			[/\{/, { token: 'delimiter.bracket', next: '@block' }],
+			[/[ \t]*/, { token: '', switchTo: '@memberStart' }]
+		],
+
+		block: [
+			[/\{/, { token: 'delimiter.bracket', next: '@block' }],
+			[/\}/, { token: 'delimiter.bracket', next: '@pop' }],
+			{ include: 'declarations' },
+			{ include: 'common' }
+		],
 
 		common: [
 			// `get` and `set` are contextual keywords: they are only keywords
@@ -381,13 +481,8 @@ export const language = {
 			// In every other position they are ordinary identifiers, for
 			// example `import get from 'lodash/get'`, `get()` or `get[0]()`.
 			[nonComputedAccessorRegex, 'keyword'],
-			[computedAccessorRegex, 'keyword'],
-			// Speculative header/signature rules only run at a member boundary:
-			// start of a line, or directly after `{`, `}`, `;` or `,`.
-			[lineStartNonComputedRegex, ['', 'keyword']],
-			[lineStartComputedRegex, ['', 'keyword']],
-			[delimiterNonComputedRegex, ['delimiter', '', 'keyword']],
-			[delimiterComputedRegex, ['delimiter', '', 'keyword']],
+			[computedBodyAccessorRegex, 'keyword'],
+			[/[{}]/, 'delimiter.bracket'],
 			{ include: 'base' }
 		],
 
