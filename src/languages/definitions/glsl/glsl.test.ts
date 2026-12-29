@@ -536,6 +536,82 @@ testTokenization('glsl', [
 		}
 	],
 
+	// Whitespace and comments can come before a directive
+	[
+		{
+			line: '/* A */ #version 450 core',
+			tokens: [
+				{ startIndex: 0, type: 'comment.glsl' },
+				{ startIndex: 7, type: 'keyword.directive.glsl' },
+				{ startIndex: 16, type: '' },
+				{ startIndex: 17, type: 'number.glsl' },
+				{ startIndex: 20, type: '' },
+				{ startIndex: 21, type: 'keyword.glsl' }
+			]
+		}
+	],
+
+	[
+		{
+			line: '  /* a',
+			tokens: [
+				{ startIndex: 0, type: '' },
+				{ startIndex: 2, type: 'comment.glsl' }
+			]
+		},
+		{
+			line: 'b *//**/#error c \\',
+			tokens: [
+				{ startIndex: 0, type: 'comment.glsl' },
+				{ startIndex: 8, type: 'keyword.directive.glsl' },
+				{ startIndex: 14, type: 'string.glsl' }
+			]
+		},
+		{
+			line: 'd',
+			tokens: [{ startIndex: 0, type: 'string.glsl' }]
+		},
+		{
+			line: '/* e */',
+			tokens: [{ startIndex: 0, type: 'comment.glsl' }]
+		},
+		{
+			line: 'x',
+			tokens: [{ startIndex: 0, type: 'identifier.glsl' }]
+		},
+		{
+			line: '#endif',
+			tokens: [{ startIndex: 0, type: 'keyword.directive.glsl' }]
+		}
+	],
+
+	// Code cannot, even if a comment follows it
+	[
+		{
+			line: '/**/ x; /*',
+			tokens: [
+				{ startIndex: 0, type: 'comment.glsl' },
+				{ startIndex: 4, type: '' },
+				{ startIndex: 5, type: 'identifier.glsl' },
+				{ startIndex: 6, type: 'delimiter.glsl' },
+				{ startIndex: 7, type: '' },
+				{ startIndex: 8, type: 'comment.glsl' }
+			]
+		},
+		{
+			line: '*/ #define N 1',
+			tokens: [
+				{ startIndex: 0, type: 'comment.glsl' },
+				{ startIndex: 2, type: '' },
+				{ startIndex: 4, type: 'identifier.glsl' },
+				{ startIndex: 10, type: '' },
+				{ startIndex: 11, type: 'identifier.glsl' },
+				{ startIndex: 12, type: '' },
+				{ startIndex: 13, type: 'number.glsl' }
+			]
+		}
+	],
+
 	// Comments
 	[
 		{

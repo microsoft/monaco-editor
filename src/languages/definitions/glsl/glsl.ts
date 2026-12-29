@@ -382,9 +382,8 @@ export const language = <languages.IMonarchLanguage>{
 
 	tokenizer: {
 		root: [
-			// The directives must be before the whitespace, because `^` only matches at the
-			// start of the line
-			{ include: '@directives' },
+			// Only whitespace and comments can come before a directive on its line
+			[/^(?=\s*(?:#|\/\*))/, { token: '', next: '@lineStart' }],
 			{ include: '@whitespace' },
 
 			// Members are not checked for keywords and functions, as in `light.sample`
@@ -444,22 +443,42 @@ export const language = <languages.IMonarchLanguage>{
 			[/"/, 'string', '@string']
 		],
 
+		lineStart: [
+			{ include: '@directives' },
+			{ include: '@whitespace' },
+			[/(?=.)/, { token: '', next: '@pop' }]
+		],
+
 		directives: [
 			[
-				/^(\s*#\s*version)(\s+)(\d+)(\s+)(core|compatibility|es)\b/,
-				['keyword.directive', '', 'number', '', 'keyword']
+				/(\s*#\s*version)(\s+)(\d+)(\s+)(core|compatibility|es)\b/,
+				['keyword.directive', '', 'number', '', { token: 'keyword', next: '@pop' }]
 			],
 			[
-				/^(\s*#\s*extension)(\s+)(\w+)(\s*)(:)(\s*)(require|enable|warn|disable)\b/,
-				['keyword.directive', '', 'variable.predefined', '', 'operator', '', 'keyword']
+				/(\s*#\s*extension)(\s+)(\w+)(\s*)(:)(\s*)(require|enable|warn|disable)\b/,
+				[
+					'keyword.directive',
+					'',
+					'variable.predefined',
+					'',
+					'operator',
+					'',
+					{ token: 'keyword', next: '@pop' }
+				]
 			],
-			[/^(\s*#\s*include)(\s*)(<[^>]*>|"[^"]*")/, ['keyword.directive', '', 'string']],
 			[
-				/^(\s*#\s*error\b)(.*\\)$/,
-				['keyword.directive', { token: 'string', next: '@errorMessage' }]
+				/(\s*#\s*include)(\s*)(<[^>]*>|"[^"]*")/,
+				['keyword.directive', '', { token: 'string', next: '@pop' }]
 			],
-			[/^(\s*#\s*error\b)((?:[^\/]|\/(?![\/*]))*)/, ['keyword.directive', 'string']],
-			[/^\s*#\s*\w*/, 'keyword.directive']
+			[
+				/(\s*#\s*error\b)(.*\\)$/,
+				['keyword.directive', { token: 'string', switchTo: '@errorMessage' }]
+			],
+			[
+				/(\s*#\s*error\b)((?:[^\/]|\/(?![\/*]))*)/,
+				['keyword.directive', { token: 'string', next: '@pop' }]
+			],
+			[/\s*#\s*\w*/, { token: 'keyword.directive', next: '@pop' }]
 		],
 
 		errorMessage: [
