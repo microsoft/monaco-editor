@@ -149,8 +149,11 @@ export class JSONWorker {
 		if (!document) {
 			return null;
 		}
-		let jsonDocument = this._languageService.parseJSONDocument(document);
-		return Promise.resolve(jsonDocument);
+		const jsonDocument = this._languageService.parseJSONDocument(document);
+		if (jsonDocument.root) {
+			makeChildrenCloneable(jsonDocument.root);
+		}
+		return jsonDocument;
 	}
 	async getMatchingSchemas(uri: string): Promise<jsonService.MatchingSchema[]> {
 		let document = this._getTextDocument(uri);
@@ -173,6 +176,16 @@ export class JSONWorker {
 			}
 		}
 		return null;
+	}
+}
+
+// Structured cloning skips prototype getters. Expose the parser's child lists
+// as own properties so lookups can follow the same nodes across the worker boundary.
+function makeChildrenCloneable(node: jsonService.ASTNode): void {
+	if (node.type === 'object' || node.type === 'array' || node.type === 'property') {
+		const children = node.children;
+		Object.defineProperty(node, 'children', { value: children, enumerable: true });
+		children.forEach(makeChildrenCloneable);
 	}
 }
 

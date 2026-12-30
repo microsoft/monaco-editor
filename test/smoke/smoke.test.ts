@@ -88,6 +88,24 @@ test.describe('Monaco Editor Smoke Tests', () => {
 				if (attempt === 2) throw err;
 			}
 		}
+
+		const lookup = await page.evaluate(async () => {
+			const { ed, monacoAPI } = window as any;
+			const text = '{"values":[42]}';
+			ed.setValue(text);
+			const uri = ed.getModel().uri;
+			const worker = await (await monacoAPI.json.getWorker())(uri);
+			const doc = await worker.parseJSONDocument(uri.toString());
+			const start = text.indexOf('42');
+			const node = doc.getNodeFromOffset(start);
+			return {
+				value: node.value,
+				sameNode: node === doc.root.children[0].children[1].children[0],
+				rightBound: doc.getNodeFromOffset(start + 2, true) === node,
+				after: doc.getNodeFromOffset(start + 2).type
+			};
+		});
+		expect(lookup).toEqual({ value: 42, sameNode: true, rightBound: true, after: 'array' });
 	});
 
 	test('typescript smoke test', async ({ page }) => {
