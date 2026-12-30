@@ -3,7 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { LanguageServiceDefaults } from './register';
+import { findNodeAtOffset } from 'jsonc-parser';
+import { ASTNode, LanguageServiceDefaults } from './register';
 import type { JSONWorker } from './jsonWorker';
 import { IDisposable, Uri, editor } from '../../../editor';
 import { createWebWorker } from '../../../internal/common/workers';
@@ -59,7 +60,8 @@ export class WorkerManager {
 			this._worker = createWebWorker<JSONWorker>({
 				// module that exports the create() method and returns a `JSONWorker` instance
 				moduleId: 'vs/language/json/jsonWorker',
-				createWorker: () => new Worker(new URL('./json.worker?esm', import.meta.url), { type: 'module' }),
+				createWorker: () =>
+					new Worker(new URL('./json.worker?esm', import.meta.url), { type: 'module' }),
 
 				label: this._defaults.languageId,
 
@@ -71,7 +73,21 @@ export class WorkerManager {
 				}
 			});
 
-			this._client = <Promise<JSONWorker>>(<any>this._worker.getProxy());
+			this._client = this._worker.getProxy().then((proxy) => {
+				// Methods cannot cross the worker boundary. Restore the synchronous
+				// lookup on each document without modifying the shared proxy.
+				const client: JSONWorker = Object.create(proxy);
+				client.parseJSONDocument = async (uri) => {
+					const doc = await proxy.parseJSONDocument(uri);
+					if (doc) {
+						const { root } = doc;
+						doc.getNodeFromOffset = (offset, includeRightBound) =>
+							root && (findNodeAtOffset(root, offset, includeRightBound) as ASTNode | undefined);
+					}
+					return doc;
+				};
+				return client;
+			});
 		}
 
 		return this._client;
