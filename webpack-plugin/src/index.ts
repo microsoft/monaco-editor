@@ -23,7 +23,15 @@ const EDITOR_MODULE: IFeatureDefinition = {
  */
 function resolveMonacoPath(filePath: string, monacoEditorPath: string | undefined): string {
 	if (monacoEditorPath) {
-		return require.resolve(path.join(monacoEditorPath, 'esm', filePath));
+		try {
+			return require.resolve(path.join(monacoEditorPath, 'esm', filePath));
+		} catch (err) {
+			// Custom languages are usually not part of the monaco-editor package
+			try {
+				return require.resolve(filePath);
+			} catch {}
+			throw err;
+		}
 	}
 
 	try {
