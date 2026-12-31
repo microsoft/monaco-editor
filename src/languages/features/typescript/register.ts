@@ -16,7 +16,14 @@ export enum ModuleKind {
 	UMD = 3,
 	System = 4,
 	ES2015 = 5,
-	ESNext = 99
+	ES2020 = 6,
+	ES2022 = 7,
+	ESNext = 99,
+	Node16 = 100,
+	Node18 = 101,
+	Node20 = 102,
+	NodeNext = 199,
+	Preserve = 200
 }
 
 export enum JsxEmit {
@@ -34,6 +41,7 @@ export enum NewLineKind {
 }
 
 export enum ScriptTarget {
+	/** @deprecated */
 	ES3 = 0,
 	ES5 = 1,
 	ES2015 = 2,
@@ -42,15 +50,44 @@ export enum ScriptTarget {
 	ES2018 = 5,
 	ES2019 = 6,
 	ES2020 = 7,
+	ES2021 = 8,
+	ES2022 = 9,
+	ES2023 = 10,
+	ES2024 = 11,
 	ESNext = 99,
 	JSON = 100,
-	Latest = ESNext
+	Latest = 99
 }
 
 export enum ModuleResolutionKind {
 	Classic = 1,
-	NodeJs = 2
+	/**
+	 * @deprecated
+	 * `NodeJs` was renamed to `Node10` to better reflect the version of Node that it targets.
+	 * Use the new name or consider switching to a modern module resolution target.
+	 */
+	NodeJs = 2,
+	Node10 = 2,
+	Node16 = 3,
+	NodeNext = 99,
+	Bundler = 100
 }
+
+export enum ModuleDetectionKind {
+	/**
+	 * Files with imports, exports and/or import.meta are considered modules
+	 */
+	Legacy = 1,
+	/**
+	 * Legacy, but also files with jsx under react-jsx or react-jsxdev and esm mode files under moduleResolution: node16+
+	 */
+	Auto = 2,
+	/**
+	 * Consider all non-declaration files modules, regardless of present syntax
+	 */
+	Force = 3
+}
+
 //#endregion
 
 interface MapLike<T> {
@@ -68,15 +105,19 @@ type CompilerOptionsValue =
 	| undefined;
 
 export interface CompilerOptions {
+	allowImportingTsExtensions?: boolean;
 	allowJs?: boolean;
+	allowArbitraryExtensions?: boolean;
 	allowSyntheticDefaultImports?: boolean;
 	allowUmdGlobalAccess?: boolean;
 	allowUnreachableCode?: boolean;
 	allowUnusedLabels?: boolean;
 	alwaysStrict?: boolean;
 	baseUrl?: string;
+	/** @deprecated */
 	charset?: string;
 	checkJs?: boolean;
+	customConditions?: string[];
 	declaration?: boolean;
 	declarationMap?: boolean;
 	emitDeclarationOnly?: boolean;
@@ -86,22 +127,30 @@ export interface CompilerOptions {
 	downlevelIteration?: boolean;
 	emitBOM?: boolean;
 	emitDecoratorMetadata?: boolean;
+	exactOptionalPropertyTypes?: boolean;
 	experimentalDecorators?: boolean;
 	forceConsistentCasingInFileNames?: boolean;
+	ignoreDeprecations?: string;
 	importHelpers?: boolean;
 	inlineSourceMap?: boolean;
 	inlineSources?: boolean;
 	isolatedModules?: boolean;
+	isolatedDeclarations?: boolean;
 	jsx?: JsxEmit;
+	/** @deprecated */
 	keyofStringsOnly?: boolean;
 	lib?: string[];
+	libReplacement?: boolean;
 	locale?: string;
 	mapRoot?: string;
 	maxNodeModuleJsDepth?: number;
 	module?: ModuleKind;
 	moduleResolution?: ModuleResolutionKind;
+	moduleSuffixes?: string[];
+	moduleDetection?: ModuleDetectionKind;
 	newLine?: NewLineKind;
 	noEmit?: boolean;
+	noCheck?: boolean;
 	noEmitHelpers?: boolean;
 	noEmitOnError?: boolean;
 	noErrorTruncation?: boolean;
@@ -109,23 +158,34 @@ export interface CompilerOptions {
 	noImplicitAny?: boolean;
 	noImplicitReturns?: boolean;
 	noImplicitThis?: boolean;
+	/** @deprecated */
 	noStrictGenericChecks?: boolean;
 	noUnusedLocals?: boolean;
 	noUnusedParameters?: boolean;
+	/** @deprecated */
 	noImplicitUseStrict?: boolean;
+	noPropertyAccessFromIndexSignature?: boolean;
 	noLib?: boolean;
 	noResolve?: boolean;
+	noUncheckedIndexedAccess?: boolean;
+	/** @deprecated */
 	out?: string;
 	outDir?: string;
 	outFile?: string;
 	paths?: MapLike<string[]>;
 	preserveConstEnums?: boolean;
+	noImplicitOverride?: boolean;
 	preserveSymlinks?: boolean;
 	project?: string;
 	reactNamespace?: string;
 	jsxFactory?: string;
+	jsxFragmentFactory?: string;
+	jsxImportSource?: string;
 	composite?: boolean;
 	removeComments?: boolean;
+	resolvePackageJsonExports?: boolean;
+	resolvePackageJsonImports?: boolean;
+	rewriteRelativeImportExtensions?: boolean;
 	rootDir?: string;
 	rootDirs?: string[];
 	skipLibCheck?: boolean;
@@ -137,17 +197,25 @@ export interface CompilerOptions {
 	strictBindCallApply?: boolean;
 	strictNullChecks?: boolean;
 	strictPropertyInitialization?: boolean;
+	strictBuiltinIteratorReturn?: boolean;
 	stripInternal?: boolean;
+	/** @deprecated */
 	suppressExcessPropertyErrors?: boolean;
+	/** @deprecated */
 	suppressImplicitAnyIndexErrors?: boolean;
 	target?: ScriptTarget;
 	traceResolution?: boolean;
+	useUnknownInCatchVariables?: boolean;
+	noUncheckedSideEffectImports?: boolean;
 	resolveJsonModule?: boolean;
 	types?: string[];
 	/** Paths used to compute primary types search locations */
 	typeRoots?: string[];
+	verbatimModuleSyntax?: boolean;
+	erasableSyntaxOnly?: boolean;
 	esModuleInterop?: boolean;
 	useDefineForClassFields?: boolean;
+	// Unlike TypeScript's internal options, worker options cannot contain a TsConfigSourceFile.
 	[option: string]: CompilerOptionsValue | undefined;
 }
 
@@ -178,6 +246,7 @@ interface InlayHintsOptions {
 	readonly includeInlayParameterNameHintsWhenArgumentMatchesName?: boolean;
 	readonly includeInlayFunctionParameterTypeHints?: boolean;
 	readonly includeInlayVariableTypeHints?: boolean;
+	readonly includeInlayVariableTypeHintsWhenTypeMatchesName?: boolean;
 	readonly includeInlayPropertyDeclarationTypeHints?: boolean;
 	readonly includeInlayFunctionLikeReturnTypeHints?: boolean;
 	readonly includeInlayEnumMemberValueHints?: boolean;
@@ -623,7 +692,7 @@ class LanguageServiceDefaultsImpl implements LanguageServiceDefaults {
 		if (this._extraLibs[filePath] && this._extraLibs[filePath].content === content) {
 			// no-op, there already exists an extra lib with this content
 			return {
-				dispose: () => { }
+				dispose: () => {}
 			};
 		}
 
@@ -723,7 +792,7 @@ class LanguageServiceDefaultsImpl implements LanguageServiceDefaults {
 		this._onDidChange.fire(undefined);
 	}
 
-	setMaximumWorkerIdleTime(value: number): void { }
+	setMaximumWorkerIdleTime(value: number): void {}
 
 	setEagerModelSync(value: boolean) {
 		// doesn't fire an event since no
