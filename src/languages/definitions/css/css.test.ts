@@ -3,7 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { strict as assert } from 'assert';
+import { test } from 'node:test';
+import { editor } from '../../../editor';
+import { loadLanguage } from '../_.contribution';
 import { testTokenization } from '../test/testRunner';
+
+test('CSS property names after a multiline query', async () => {
+	await loadLanguage('css');
+	await new Promise((resolve) => setTimeout(resolve, 0));
+	for (const query of [
+		'@media (min-width:',
+		'@container (\n  min-width:',
+		'@container style(/* size */ --2col:'
+	]) {
+		const css = `.card { ${query}\n  40em) {\ncolor: red;\n} }`;
+		const tokens = editor.tokenize(css, 'css');
+		assert.equal(tokens[tokens.length - 2][0].type, 'attribute.name.css', query);
+	}
+});
 
 testTokenization('css', [
 	// Skip whitespace
@@ -102,6 +120,28 @@ testTokenization('css', [
 				{ startIndex: 2, type: 'delimiter.bracket.css' }
 			]
 		}
+	],
+
+	// A declaration value can start on the next line (#3079).
+	[
+		{
+			line: '#abc {',
+			tokens: [
+				{ startIndex: 0, type: 'tag.css' },
+				{ startIndex: 4, type: '' },
+				{ startIndex: 5, type: 'delimiter.bracket.css' }
+			]
+		},
+		{ line: 'grid-template-areas:', tokens: [{ startIndex: 0, type: 'attribute.name.css' }] },
+		{ line: '"abc"', tokens: [{ startIndex: 0, type: 'string.css' }] },
+		{
+			line: '"hi";',
+			tokens: [
+				{ startIndex: 0, type: 'string.css' },
+				{ startIndex: 4, type: 'delimiter.css' }
+			]
+		},
+		{ line: '}', tokens: [{ startIndex: 0, type: 'delimiter.bracket.css' }] }
 	],
 
 	// CSS units and numbers
