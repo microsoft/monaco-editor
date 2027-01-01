@@ -86,6 +86,20 @@ export const language = <languages.IMonarchLanguage>{
 		],
 
 		selectorbody: [
+			['[*_]?@identifier@ws:$', 'attribute.name', '@rulevalue'],
+			{ include: '@selectorbodyrules' }
+		],
+
+		// A line break after a colon inside parentheses, e.g. in a nested
+		// @media (min-width: ...) query, does not start a declaration value.
+		condition: [
+			['\\)', '', '@pop'],
+			['(?=[{}])', { token: '', next: '@pop' }],
+			{ include: '@selectorbodyrules' }
+		],
+
+		selectorbodyrules: [
+			['\\(', '', '@condition'],
 			{ include: '@comments' },
 			['[*_]?@identifier@ws:(?=(\\s|\\d|[^{;}]*[;}]))', 'attribute.name', '@rulevalue'], // rule definition: to distinguish from a nested selector check for whitespace, number or a semicolon
 			['}', { token: 'delimiter.bracket', next: '@pop' }]
